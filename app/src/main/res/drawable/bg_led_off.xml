@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小灯「灭」指示：无光晕，暗灰实心 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="#14FFFFFF" />
+        </shape>
+    </item>
+    <item android:left="18dp" android:top="18dp" android:right="18dp" android:bottom="18dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/led_off" />
+            <stroke android:width="2dp" android:color="#33FFFFFF" />
+        </shape>
+    </item>
+</layer-list>

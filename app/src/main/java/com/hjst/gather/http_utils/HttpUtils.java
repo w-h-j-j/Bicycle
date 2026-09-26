@@ -5,11 +5,9 @@ import android.os.Looper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.elvishew.xlog.XLog;
-import com.hjst.gather.model.InfoBean;
 import com.hjst.gather.model.Result;
 
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
@@ -95,37 +93,6 @@ public class HttpUtils {
             @Override
             public void onFailure(@NonNull Call<Result<Object>> call, @NonNull Throwable t) {
                 XLog.e(TAG + ", postDeviceInfo onFailure: " + t.getMessage());
-                mainHandler.post(() -> {
-                    if (callback != null) callback.onFailure(String.valueOf(t.getMessage()));
-                });
-            }
-        });
-    }
-
-    /**
-     * 查询设备历史记录，成功时直接拿到 List<InfoBean>
-     */
-    public void getDeviceInfo(String deviceId, ResultCallback<List<InfoBean>> callback){
-        apiService.history(deviceId).enqueue(new Callback<Result<List<InfoBean>>>() {
-            @Override
-            public void onResponse(@NonNull Call<Result<List<InfoBean>>> call, @NonNull Response<Result<List<InfoBean>>> response) {
-                XLog.d(TAG + ", getDeviceInfo url = " + call.request().url() + ", http = " + response.code());
-                Result<List<InfoBean>> result = response.body();
-                mainHandler.post(() -> {
-                    if (callback == null) return;
-                    if (!response.isSuccessful() || result == null) {
-                        callback.onFailure("HTTP " + response.code());
-                    } else if (result.isSuccess()) {
-                        callback.onSuccess(result.getData());
-                    } else {
-                        callback.onFailure("code=" + result.getCode() + ", msg=" + result.getMsg());
-                    }
-                });
-            }
-
-            @Override
-            public void onFailure(@NonNull Call<Result<List<InfoBean>>> call, @NonNull Throwable t) {
-                XLog.e(TAG + ", getDeviceInfo onFailure: " + t.getMessage());
                 mainHandler.post(() -> {
                     if (callback != null) callback.onFailure(String.valueOf(t.getMessage()));
                 });

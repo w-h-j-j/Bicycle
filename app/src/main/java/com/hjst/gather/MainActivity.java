@@ -24,6 +24,7 @@ import com.hjst.gather.model.GridItemInfo;
 import com.hjst.gather.ui.GridMenuAdapter;
 import com.hjst.gather.fragments.DashboardFragment;
 import com.hjst.gather.fragments.OkHttpTestFragment;
+import com.hjst.gather.fragments.LedControlFragment;
 import com.hjst.gather.fragments.TTSFragment;
 
 import java.util.ArrayList;
@@ -90,9 +91,15 @@ public class MainActivity extends AppCompatActivity {
         ));
         menuItems.add(new GridItemInfo(
                 R.drawable.ic_network,
-                "云端数据",
+                "长连接",
                 R.drawable.bg_icon_circle_purple,
                 OkHttpTestFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_led,
+                "小灯控制",
+                R.drawable.bg_icon_circle_green,
+                LedControlFragment.class.getName()
         ));
     }
 
@@ -163,6 +170,9 @@ public class MainActivity extends AppCompatActivity {
     private void startAutoService() {
         ContextCompat.startForegroundService(this, new Intent(this, AutoService.class));
         XLog.d(TAG + "   AutoService 已启动");
+
+        ContextCompat.startForegroundService(this, new Intent(this, HjService.class));
+        XLog.d(TAG + "   HjService 已启动");
     }
 
     /**

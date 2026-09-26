@@ -29,4 +29,14 @@
     <color name="card_border">#2A3A4E</color>
     <color name="text_secondary">#8892A6</color>
     <color name="nav_bg">#152238</color>
+
+    <!-- 长连接测试页消息颜色 -->
+    <color name="ws_send">#7AA2F7</color>
+    <color name="ws_receive">#9ECE6A</color>
+    <color name="ws_system">#FF9E64</color>
+
+    <!-- 小灯控制状态色 -->
+    <color name="led_on">#00E676</color>
+    <color name="led_off">#455A64</color>
+    <color name="led_pending">#FFC107</color>
 </resources>

@@ -9,7 +9,7 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- 标题 + 刷新按钮 -->
+        <!-- 标题 + 连接/断开按钮 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,60 +25,99 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="云端数据测试"
+                    android:text="长连接测试"
                     android:textColor="@color/white"
                     android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tv_url"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:text="AutoService 每 10 秒上报一次手机信息，此处拉取上报历史列表"
+                    android:text="ws://120.24.169.197:8081/"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp" />
             </LinearLayout>
 
             <Button
-                android:id="@+id/btn_refresh"
+                android:id="@+id/btn_connect"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:backgroundTint="@color/dashboard_btn"
-                android:text="刷新"
+                android:text="连接"
                 android:textColor="@color/white" />
         </LinearLayout>
 
-        <!-- 拉取状态 -->
+        <!-- 连接状态 -->
         <TextView
             android:id="@+id/tv_status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="未加载"
-            android:textColor="@color/text_secondary"
-            android:textSize="12sp" />
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_status_disconnected"
+            android:gravity="center_vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp"
+            android:text="● 未连接"
+            android:textColor="@color/ws_system"
+            android:textSize="14sp"
+            android:textStyle="bold" />
 
-        <!-- 上报记录列表 -->
+        <!-- 消息记录列表 -->
         <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/rv_records"
+            android:id="@+id/rv_messages"
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
             android:layout_weight="1"
+            android:background="@color/card_bg"
             android:clipToPadding="false"
+            android:padding="8dp"
             android:scrollbars="vertical" />
 
-        <!-- 空数据提示 -->
-        <TextView
-            android:id="@+id/tv_empty"
+        <!-- 输入 + 发送 + 清空 -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:gravity="center"
-            android:text="暂无上报数据\n请确认服务已启动且服务端可达"
-            android:textColor="@color/text_secondary"
-            android:textSize="14sp"
-            android:visibility="gone" />
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_message"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/bg_edit_text"
+                android:hint="输入消息内容"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:maxLines="1"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="10dp"
+                android:textColor="@color/white"
+                android:textSize="14sp" />
+
+            <Button
+                android:id="@+id/btn_send"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:backgroundTint="@color/dashboard_btn"
+                android:enabled="false"
+                android:text="发送"
+                android:textColor="@color/white" />
+
+            <Button
+                android:id="@+id/btn_clear"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:backgroundTint="@color/nav_normal"
+                android:text="清空"
+                android:textColor="@color/white" />
+        </LinearLayout>
 
     </LinearLayout>
 
