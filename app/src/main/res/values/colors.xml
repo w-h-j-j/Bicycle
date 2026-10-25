@@ -39,4 +39,16 @@
     <color name="led_on">#00E676</color>
     <color name="led_off">#455A64</color>
     <color name="led_pending">#FFC107</color>
+
+    <!-- 指南针页配色（浅色 iOS 风格，与全 App 深色主题独立） -->
+    <color name="compass_page_bg">#EFEFEF</color>       <!-- 页面背景 -->
+    <color name="compass_card_bg">#E4E4E4</color>       <!-- 顶部读数卡片底 -->
+    <color name="compass_card_border">#B7DFE5</color>   <!-- 卡片描边（淡青） -->
+    <color name="compass_dial_bg">#E6E6E6</color>       <!-- 表盘底色 -->
+    <color name="compass_needle_north">#F95452</color>  <!-- 指针北半（红） -->
+    <color name="compass_needle_south">#B4B4B4</color>  <!-- 指针南半（灰） -->
+    <color name="compass_accent">#00BCD4</color>        <!-- 青色强调：刻度三角/中心圆点/读数 -->
+    <color name="compass_text_dark">#333333</color>     <!-- 表盘字母/正文深灰 -->
+    <color name="compass_text_gray">#9A9A9A</color>     <!-- 次要说明文字 -->
+    <color name="compass_quality_ok">#4CAF50</color>    <!-- 校准质量：高 -->
 </resources>

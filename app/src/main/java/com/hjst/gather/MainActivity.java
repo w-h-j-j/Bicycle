@@ -5,7 +5,6 @@ import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Toast;
 
 import com.elvishew.xlog.XLog;
 
@@ -22,6 +21,7 @@ import com.hjst.gather.databinding.ActivityMainBinding;
 import com.hjst.gather.fragments.SerialPortFragment;
 import com.hjst.gather.model.GridItemInfo;
 import com.hjst.gather.ui.GridMenuAdapter;
+import com.hjst.gather.fragments.CompassFragment;
 import com.hjst.gather.fragments.DashboardFragment;
 import com.hjst.gather.fragments.OkHttpTestFragment;
 import com.hjst.gather.fragments.LedControlFragment;
@@ -51,6 +51,12 @@ public class MainActivity extends AppCompatActivity {
         // 申请通知权限并启动设备信息自动上报前台服务
         requestNotificationPermission();
         startAutoService();
+
+        // 长连接兜底预热：正常冷启动已在闪屏页连上；此处只覆盖"进程被回收后直接恢复 MainActivity"
+        // 这条不走闪屏的路径。isRunning 判空保证幂等，不会打断闪屏期已建立的握手。
+        if (!HjService.isRunning()) {
+            HjService.start(this);
+        }
 
         // 初始化菜单数据
         initMenuData();
@@ -100,6 +106,12 @@ public class MainActivity extends AppCompatActivity {
                 "小灯控制",
                 R.drawable.bg_icon_circle_green,
                 LedControlFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_compass,
+                "指南针",
+                R.drawable.bg_icon_circle_cyan,
+                CompassFragment.class.getName()
         ));
     }
 

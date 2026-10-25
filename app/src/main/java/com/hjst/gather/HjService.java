@@ -43,7 +43,8 @@ import okio.ByteString;
  *     负责探活与保活；额外的定时文本心跳（{@value #HEARTBEAT_MESSAGE}）用于满足部分
  *     服务端"必须周期性收到业务包"的保活要求。两者互补。</li>
  *     <li><b>指数退避重连</b>：连接失败或被关闭后统一走 {@link #handleDisconnect()}，
- *     重连间隔 2s→4s→8s… 封顶 32s，连接成功后计数归零，避免网络长时间不可用时高频空连。</li>
+ *     重连间隔 2s→4s→8s… 封顶 32s，连接成功后计数归零，避免网络长时间不可用时高频空连。
+ *     用户回到前台页面时可经 {@link #reconnectNow()} 跳过剩余等待立即重连。</li>
  *     <li><b>单实例</b>：通过静态 {@code instance} 暴露自身，供静态方法 {@code sendMessage}
  *     等访问当前活动连接。</li>
  * </ol>
@@ -113,6 +114,8 @@ public class HjService extends Service {
     private volatile boolean manualClose = false;
     /** 当前通道是否可用（握手成功且未关闭）；volatile 因主线程读、OkHttp 线程写 */
     private volatile boolean connected = false;
+    /** 是否有一次握手在途（已发起、尚未成功/失败）；用于避免外部"催连"打断正在建立的链路 */
+    private volatile boolean connecting = false;
     /** 连续失败次数，用于计算指数退避重连间隔；连接成功后清零 */
     private volatile int reconnectAttempts = 0;
 
@@ -184,6 +187,27 @@ public class HjService extends Service {
         return instance != null;
     }
 
+    /**
+     * 催一次立即重连：用于用户回到前台页面时，跳过指数退避剩余的等待时间。
+     *
+     * <p>断线重连按 2s→4s→…→32s 退避，若恰好在长时间等待中进入控制页，界面会停在
+     * "连接中…"很久。本方法在主线程判定：服务在跑、非主动停止、当前既未连接也没有握手在途时，
+     * 取消未到点的重连定时任务并立刻连一次；否则什么都不做，避免打断正在建立的链路。</p>
+     */
+    public static void reconnectNow() {
+        HjService service = instance;
+        if (service == null || service.manualClose) return;
+        service.mainHandler.post(() -> {
+            HjService s = instance;
+            if (s == null || s.manualClose) return;
+            if (s.connected || s.connecting) return;          // 已连通或握手在途，无需干预
+            XLog.d(TAG + ", 页面回到前台，跳过退避立即重连");
+            s.mainHandler.removeCallbacks(s.reconnectRunnable); // 撤销未到点的定时重连，避免连两次
+            s.reconnectAttempts = 0;                            // 视为新一轮主动连接，退避重新从最短间隔起算
+            s.connect();
+        });
+    }
+
     /** 单实例引用，onCreate 赋值、onDestroy 清空，静态方法据此访问当前连接 */
     private static HjService instance;
 
@@ -227,6 +251,11 @@ public class HjService extends Service {
      *
      * <p>先取消上一条仍在握手中/旧连接的 WebSocket，避免重连时连接对象泄漏或并存。
      * 所有连接生命周期事件都在匿名 {@link WebSocketListener} 内处理。</p>
+     *
+     * <p><b>陈旧回调防护</b>：{@code cancel()} 旧连接后，OkHttp 仍会在其线程上回调
+     * {@code onClosed/onFailure}。这类"属于上一条连接"的事件若不加区分，会把刚建立的新连接
+     * 误判为断线并立即再连一次，故每个生命周期回调先用 {@code HjService.this.webSocket != webSocket}
+     * 判断是否已被新连接取代，是则忽略。</p>
      */
     private void connect() {
         if (manualClose) return;                 // 服务已主动停止，不再重连
@@ -235,13 +264,16 @@ public class HjService extends Service {
             webSocket = null;
         }
         connected = false;                        // 新连接建立前先置为未连接
+        connecting = true;                        // 标记握手在途，直至 onOpen/onClosed/onFailure
         Request request = new Request.Builder().url(WS_URL).build();
         webSocket = okHttpClient.newWebSocket(request, new WebSocketListener() {
             @Override
             public void onOpen(@NonNull WebSocket webSocket, @NonNull Response response) {
+                if (HjService.this.webSocket != webSocket) return;   // 已被更新的连接取代，忽略
                 webSocket.send("{\"role\":\"APP\"}");
                 // 握手成功，链路可用
                 XLog.d(TAG + ", 连接成功: " + WS_URL);
+                connecting = false;
                 connected = true;
                 reconnectAttempts = 0;            // 成功后重置退避计数
                 notifyState(true);
@@ -270,15 +302,23 @@ public class HjService extends Service {
 
             @Override
             public void onClosed(@NonNull WebSocket webSocket, int code, @NonNull String reason) {
+                if (HjService.this.webSocket != webSocket) return;   // 旧连接的关闭，与当前链路无关
                 // 关闭完成：视为断线，进入统一重连调度
                 XLog.d(TAG + ", 连接已关闭: code=" + code + ", reason=" + reason);
+                connecting = false;
                 handleDisconnect();
             }
 
             @Override
             public void onFailure(@NonNull WebSocket webSocket, @NonNull Throwable t, @Nullable Response response) {
+                if (HjService.this.webSocket != webSocket) {
+                    // 多为重连时主动 cancel() 上一条连接产生的"已取消"回调，不代表当前链路故障
+                    XLog.d(TAG + ", 忽略已废弃连接的失败回调: " + t.getMessage());
+                    return;
+                }
                 // 连接失败/异常：同样交给重连调度（网络不可用时会被反复退避重试）
                 XLog.e(TAG + ", 连接失败: " + t.getMessage());
+                connecting = false;
                 handleDisconnect();
             }
         });
@@ -397,6 +437,7 @@ public class HjService extends Service {
             webSocket = null;
         }
         connected = false;
+        connecting = false;
         notifyState(false);
         XLog.d(TAG + ", 服务已停止，连接已关闭");
     }

@@ -19,6 +19,7 @@ import com.elvishew.xlog.XLog;
 import com.hjst.gather.HjService;
 import com.hjst.gather.R;
 import com.hjst.gather.databinding.FragmentLedControlBinding;
+import com.hjst.gather.utils.TTSManager;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -44,8 +45,9 @@ import java.util.Locale;
  *     <li>超时仍无回传 → 清除 pending 并提示，避免界面永久卡在"下发中"。</li>
  * </ol>
  *
- * <p>连接联动：进入页面自动拉起长连接服务；断开时禁用控件；从"断开"恢复到"已连接"时
- * 自动 query 一次，保证界面与开发板真实状态同步。</p>
+ * <p>连接联动：进入页面自动拉起长连接服务；断开时禁用控件；链路就绪（握手成功、或从"断开"
+ * 恢复到"已连接"）时<b>静默</b> query 一次，保证界面与开发板真实状态同步——自动查询失败只记日志，
+ * 不弹 Toast，避免刚进页面时握手未完成就误报"未连接"。</p>
  */
 public class LedControlFragment extends Fragment {
 
@@ -88,7 +90,7 @@ public class LedControlFragment extends Fragment {
         renderConnection(connected);
         // 仅在"之前断开、现在已连接"的上升沿触发，避免每次状态回调都重复下发
         if (connected && !wasConnected) {
-            sendCommand("CHECK");
+            sendCommand("CHECK", true);
         }
         wasConnected = connected;
     };
@@ -139,16 +141,15 @@ public class LedControlFragment extends Fragment {
         // 手动查询开发板当前真实状态
         binding.btnQuery.setOnClickListener(v -> sendCommand("CHECK"));
 
-        // 进入页面：确保服务在跑、回显连接与灯状态；若已连接则主动 query 一次同步状态
+        // 进入页面：确保服务在跑并回显当前连接与灯状态。
+        // 此处不直接发 CHECK——start() 后握手是异步的，立刻发必然"未连接"；
+        // 查询统一交给 onResume（已连接时静默查）和 stateListener（握手完成上升沿补查）。
         if (!HjService.isRunning()) {
             HjService.start(requireContext());
         }
         wasConnected = HjService.isConnected();
         renderConnection(wasConnected);
         renderLed();
-        if (wasConnected) {
-            sendCommand("CHECK");
-        }
     }
 
     @Override
@@ -157,6 +158,15 @@ public class LedControlFragment extends Fragment {
         // 可见时才注册监听；MainActivity 用 replace 加载，同一时刻仅一个页面，注册不会冲突
         HjService.setOnConnectionStateListener(stateListener);
         HjService.setOnMessageListener(messageListener);
+        // 链路已可用才查询；尚未连上时静默跳过，等上升沿回调自动补查，避免无谓的 Toast
+        wasConnected = HjService.isConnected();
+        if (wasConnected) {
+            sendCommand("CHECK", true);
+        } else {
+            // 服务在跑但链路未就绪：通常卡在断线退避的等待期（最长 32s），催一次立即重连
+            if (HjService.isRunning()) HjService.reconnectNow();
+            renderConnection(false);
+        }
     }
 
     @Override
@@ -168,14 +178,32 @@ public class LedControlFragment extends Fragment {
     }
 
     /**
-     * 下发一条控制/查询指令（纯字符串）。
+     * 下发一条控制/查询指令（纯字符串），用户主动操作入口，未连接时 Toast 提示。
      *
      * @param command "ON" / "OFF" / "CHECK"。ON/OFF 会让页面进入"下发中"过渡态并开启超时；
      *                CHECK 仅拉取状态，不进入过渡态（不改变用户对开关的预期）。
      */
     private void sendCommand(String command) {
+        sendCommand(command, false);
+    }
+
+    /**
+     * 下发指令（可控提示方式）。
+     *
+     * <p>页面自动查询（进入页面同步状态、链路恢复补查）属于后台行为，链路尚未就绪是正常状态，
+     * 只需在日志区留痕，不应弹 Toast 打扰用户；用户主动点击才需要明确反馈。</p>
+     *
+     * @param command 待下发指令
+     * @param silent  true=静默模式，未连接时只记日志不弹 Toast（自动查询用）；
+     *                false=用户主动操作，未连接时弹 Toast 提示
+     */
+    private void sendCommand(String command, boolean silent) {
         if (!HjService.isConnected()) {
-            Toast.makeText(requireContext(), "未连接，请先连接服务器", Toast.LENGTH_SHORT).show();
+            if (silent) {
+                appendLog("· 连接未就绪，跳过 " + command);
+            } else {
+                Toast.makeText(requireContext(), "未连接，请先连接服务器", Toast.LENGTH_SHORT).show();
+            }
             return;
         }
         // 直接发送约定的纯字符串指令
@@ -228,6 +256,8 @@ public class LedControlFragment extends Fragment {
             binding.tvConnStatus.setBackgroundResource(R.drawable.bg_status_disconnected);
         }
         binding.btnConnect.setText(HjService.isRunning() ? "断开" : "连接");
+        // 同步连接状态基线，保证随后 stateListener 能正确识别"断开→已连接"上升沿
+        wasConnected = connected;
         renderLed();
     }
 
@@ -257,11 +287,13 @@ public class LedControlFragment extends Fragment {
             bgRes = R.drawable.bg_led_on;
             stateText = "已点亮";
             subText = "开发板回传：ON";
+            TTSManager.getInstance().speak("已点亮");
         } else {
             // 已确认灭
             bgRes = R.drawable.bg_led_off;
             stateText = "已熄灭";
             subText = "开发板回传：OFF";
+            TTSManager.getInstance().speak("已熄灭");
         }
 
         binding.viewLed.setBackgroundResource(bgRes);

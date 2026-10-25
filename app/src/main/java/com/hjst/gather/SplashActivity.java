@@ -27,6 +27,12 @@ public class SplashActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
 
+        // 冷启动第一时间预热长连接：闪屏停留 + 转场约 1.2 秒，足够完成 WebSocket 握手，
+        // 用户进入小灯控制/长连接测试页时链路已经就绪，不必在页面里再干等一次连接。
+        // 放在闪屏页而不是 Application.onCreate，是为了确保处于用户可见启动路径上，
+        // 规避 Android 12+ 对后台启动前台服务的限制。
+        HjService.start(this);
+
         // 全屏沉浸
         getWindow().getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
