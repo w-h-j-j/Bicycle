@@ -20,8 +20,10 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.hjst.gather.databinding.ActivityMainBinding;
 import com.hjst.gather.fragments.SerialPortFragment;
 import com.hjst.gather.model.GridItemInfo;
+import com.hjst.gather.service.BluetoothNotifyServerManager;
 import com.hjst.gather.ui.GridMenuAdapter;
 import com.hjst.gather.fragments.CompassFragment;
+import com.hjst.gather.fragments.BluetoothTestFragment;
 import com.hjst.gather.fragments.DashboardFragment;
 import com.hjst.gather.fragments.OkHttpTestFragment;
 import com.hjst.gather.fragments.LedControlFragment;
@@ -112,6 +114,12 @@ public class MainActivity extends AppCompatActivity {
                 "指南针",
                 R.drawable.bg_icon_circle_cyan,
                 CompassFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_bluetooth,
+                "我的蓝牙",
+                R.drawable.bg_icon_circle_blue,
+                BluetoothTestFragment.class.getName()
         ));
     }
 

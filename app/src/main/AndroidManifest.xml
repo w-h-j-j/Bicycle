@@ -17,6 +17,25 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
+    <!-- SPP 通知转发（来电/短信→码表）所需权限 ==============================
+         蓝牙：Android 12(API31) 起改用新权限模型，旧权限用 maxSdkVersion 分流，
+         两套并存才能覆盖 minSdk23～34；SCAN 声明 neverForLocation 免得被当成定位权限连坐申请 -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH"
+        android:maxSdkVersion="30" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_ADMIN"
+        android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="s" />
+    <!-- 短信：RECEIVE_SMS 为普通权限，声明即生效；来电主叫号码需 READ_PHONE_STATE（危险权限，运行时申请） -->
+    <uses-permission android:name="android.permission.RECEIVE_SMS" />
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- ================================================================ -->
+
     <application
         android:name=".App"
         android:allowBackup="true"
@@ -57,6 +76,25 @@
             android:name=".HjService"
             android:exported="false"
             android:foregroundServiceType="dataSync" />
+
+        <!-- SPP 通知转发：来电响铃广播（系统广播需静态注册；仅响铃时刻转发，逻辑见类注释） -->
+        <receiver
+            android:name=".spp.SppCallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.PHONE_STATE" />
+            </intent-filter>
+        </receiver>
+
+        <!-- SPP 通知转发：短信接收广播（BROADCAST_SMS 签名级权限限制，仅系统可投递） -->
+        <receiver
+            android:name=".spp.SppSmsReceiver"
+            android:exported="true"
+            android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.intent.action.SMS_RECEIVED" />
+            </intent-filter>
+        </receiver>
 
     </application>
 

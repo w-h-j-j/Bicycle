@@ -34,8 +34,10 @@ import java.util.Locale;
  *
  * <p>页面职责与数据链路：</p>
  * <ol>
- *     <li><b>方位来源</b>：只用 ROTATION_VECTOR（系统内部融合加速度+陀螺+地磁，
- *     直接给出绝对姿态），取其方位角 azimuth 驱动表盘；不做重力/磁场退化分支。</li>
+ *     <li><b>方位来源</b>：优先 ROTATION_VECTOR（系统内部融合加速度+陀螺+地磁，
+ *     直接给出绝对姿态），取其方位角 azimuth 驱动表盘；设备无该融合传感器时（如只有加速+地磁），
+ *     自动退化为 TYPE_ACCELEROMETER + TYPE_MAGNETIC_FIELD 双传感器手动解算：
+ *     getRotationMatrix(重力, 磁场) → getOrientation 取 azimuth；静止时重力即理想输入，无需低通分离线性加速度。</li>
  *     <li><b>平滑</b>：原始值抖动明显，对"最短角差"做低通滤波（α=0.15），跨 0°/360° 走短弧不跳变。</li>
  *     <li><b>读数卡片</b>：把平滑后的方位角格式化为大角度数字 + 八方位中英文名（北/N、东/E…）。</li>
  *     <li><b>质量条</b>：被动显示地磁 accuracy（0~3）映射的校准质量百分比（10%~100%），不含交互式校准。</li>
@@ -56,8 +58,21 @@ public class CompassFragment extends Fragment {
     private FragmentCompassBinding binding;
 
     private SensorManager sensorManager;
-    /** 融合姿态传感器：唯一方位来源 */
+    /** 融合姿态传感器：首选方位来源 */
     private Sensor rotationVectorSensor;
+    /** 退化链路：无 ROTATION_VECTOR 时由加速度 + 地磁手动解算方位角 */
+    private Sensor accelerometerSensor;
+    private Sensor magneticFieldSensor;
+
+    /** 退化链路缓存的两路原始读数，任一更新即尝试解算一次 */
+    private final float[] accelValues = new float[3];
+    private final float[] magValues = new float[3];
+    /** 两路读数是否都已至少收到过一帧（缺一不可解算） */
+    private boolean accelReady = false;
+    private boolean magReady = false;
+    /** 解算复用的工作数组，避免在传感器回调里频繁 new */
+    private final float[] rotMatrix = new float[9];
+    private final float[] orientation = new float[3];
 
     /** 定位管理器：为经纬度展示提供数据 */
     private LocationManager locationManager;
@@ -87,25 +102,66 @@ public class CompassFragment extends Fragment {
         }
     };
 
-    /** 传感器回调：主线程（registerListener 未指定 handler，随注册线程） */
+    /** 加速度/地磁读数刷新后手动解算方位角：重力×磁场构建旋转矩阵，取 [0] 方位角 */
+    private void computeAzimuthFromSensors() {
+        // 手机平放时加速度≈重力（够用）；剧烈运动下线性加速度会污染解算，直接丢弃该帧
+        float accelLenSq = accelValues[0] * accelValues[0]
+                + accelValues[1] * accelValues[1] + accelValues[2] * accelValues[2];
+        if (accelLenSq < 4.0f) return;                 // 接近自由落体/读数异常：不可信
+        // 退化链路无系统姿态融合，倾角过大时水平投影失真，只取近似水平的姿态
+        if (Math.abs(accelValues[2]) < 3.0f) return;   // 屏幕接近竖直：方位角不可靠
+        // 官方双传感器接口：重力+磁场直接构建旋转矩阵（outGearMatrix 传 null，内部正交化）
+        SensorManager.getRotationMatrix(rotMatrix, null, accelValues, magValues);
+        // 输出顺序同 ROTATION_VECTOR 分支：[0]=方位角 [1]=俯仰 [2]=横滚
+        SensorManager.getOrientation(rotMatrix, orientation);
+        handleAzimuth((float) Math.toDegrees(orientation[0]));
+    }
+
+    /**
+     * 传感器回调：ROTATION_VECTOR 模式直接取姿态；退化模式缓存两路读数并尝试手动解算。
+     * 主线程（registerListener 未指定 handler，随注册线程）
+     */
     private final SensorEventListener sensorListener = new SensorEventListener() {
         @Override
         public void onSensorChanged(SensorEvent event) {
-            if (event.sensor.getType() != Sensor.TYPE_ROTATION_VECTOR) return;
-            // ROTATION_VECTOR 的 event.values 是旋转矢量（长度≥4），
-            // 不能直接喂 getOrientation（它要 9 元素旋转矩阵），必须先转矩阵
-            float[] r = new float[9];
-            SensorManager.getRotationMatrixFromVector(r, event.values);
-            float[] orientation = new float[3];
-            // getOrientation 输出顺序：[0]=方位角azimuth(绕Z,指南针所需)、[1]=俯仰pitch、[2]=横滚roll
-            SensorManager.getOrientation(r, orientation);
-            handleAzimuth((float) Math.toDegrees(orientation[0]));
+            switch (event.sensor.getType()) {
+                case Sensor.TYPE_ROTATION_VECTOR:
+                    // ROTATION_VECTOR 的 event.values 是旋转矢量（长度≥4），
+                    // 不能直接喂 getOrientation（它要 9 元素旋转矩阵），必须先转矩阵
+                    // 复用字段数组：本分支与退化分支互斥，不会并发使用 rotMatrix/orientation
+                    SensorManager.getRotationMatrixFromVector(rotMatrix, event.values);
+                    // getOrientation 输出顺序：[0]=方位角azimuth(绕Z,指南针所需)、[1]=俯仰pitch、[2]=横滚roll
+                    SensorManager.getOrientation(rotMatrix, orientation);
+                    handleAzimuth((float) Math.toDegrees(orientation[0]));
+                    break;
+                case Sensor.TYPE_ACCELEROMETER:
+                    System.arraycopy(event.values, 0, accelValues, 0, 3);
+                    accelReady = true;
+                    if (magReady) computeAzimuthFromSensors();
+                    break;
+                case Sensor.TYPE_MAGNETIC_FIELD:
+                    System.arraycopy(event.values, 0, magValues, 0, 3);
+                    if (!magReady) {
+                        magReady = true;
+                        // 首帧主动刷质量条：accuracy 回调只在等级变化时才到达，不能干等
+                        if (binding != null) renderQuality(event.accuracy);
+                    }
+                    if (accelReady) computeAzimuthFromSensors();
+                    break;
+                default:
+                    break;
+            }
         }
 
         @Override
         public void onAccuracyChanged(Sensor sensor, int accuracy) {
-            // 被动刷新质量条（无交互式校准）
-            if (binding != null) renderQuality(accuracy);
+            // 被动刷新质量条（无交互式校准）：融合模式取姿态传感器，退化模式取地磁
+            if (binding == null) return;
+            if (rotationVectorSensor != null && sensor.getType() == Sensor.TYPE_ROTATION_VECTOR) {
+                renderQuality(accuracy);
+            } else if (sensor.getType() == Sensor.TYPE_MAGNETIC_FIELD) {
+                renderQuality(accuracy);
+            }
         }
     };
 
@@ -166,13 +222,31 @@ public class CompassFragment extends Fragment {
 
     // ==================== 传感器 ====================
 
-    /** 注册 ROTATION_VECTOR；设备不支持则不注册，页面停留在静态展示 */
+    /**
+     * 注册传感器：有 ROTATION_VECTOR 就用融合模式；没有则注册加速度 + 地磁走手动解算退化模式，
+     * 两者都缺才停留在静态展示。onPause 的 unregisterListener(listener) 会注销该 listener
+     * 名下的全部传感器，与这里的多路注册天然对称。
+     */
     private void registerSensors() {
         if (sensorManager == null) return;
+        // 每次注册重新探测模式，两路读数缓存复位（残留旧值会参与新一次解算）
+        accelReady = false;
+        magReady = false;
         rotationVectorSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR);
         if (rotationVectorSensor != null) {
             sensorManager.registerListener(sensorListener, rotationVectorSensor,
                     SensorManager.SENSOR_DELAY_UI);
+            return;
+        }
+        accelerometerSensor = sensorManager.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+        magneticFieldSensor = sensorManager.getDefaultSensor(Sensor.TYPE_MAGNETIC_FIELD);
+        if (accelerometerSensor != null && magneticFieldSensor != null) {
+            // 部分设备虽无 ROTATION_VECTOR 但有 GAME_ROTATION_VECTOR，为保持退化链路单一，
+            // 统一用标准加速/地磁两传感器手动解算
+            sensorManager.registerListener(sensorListener, accelerometerSensor,
+                    SensorManager.SENSOR_DELAY_GAME);
+            sensorManager.registerListener(sensorListener, magneticFieldSensor,
+                    SensorManager.SENSOR_DELAY_GAME);
         }
     }
 
