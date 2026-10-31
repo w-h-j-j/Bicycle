@@ -20,7 +20,6 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.hjst.gather.databinding.ActivityMainBinding;
 import com.hjst.gather.fragments.SerialPortFragment;
 import com.hjst.gather.model.GridItemInfo;
-import com.hjst.gather.service.BluetoothNotifyServerManager;
 import com.hjst.gather.ui.GridMenuAdapter;
 import com.hjst.gather.fragments.CompassFragment;
 import com.hjst.gather.fragments.BluetoothTestFragment;

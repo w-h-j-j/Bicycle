@@ -7,6 +7,7 @@ import android.bluetooth.BluetoothDevice;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -20,6 +21,7 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
@@ -50,7 +52,9 @@ import java.util.Set;
  *
  * <p>权限与蓝牙就绪全部在本页闭环（未来此页可能是客户端唯一界面）：
  * 打开开关前运行时申请 READ_PHONE_STATE 与 BLUETOOTH_CONNECT/SCAN（Android 12+
- * 新模型，低版本安装期已授予）；授权被拒开关自动回弹；蓝牙未开时弹系统
+ * 新模型，低版本安装期已授予）；授权被拒开关自动回弹——普通拒绝下次拨开关仍会弹
+ * 系统窗，永久拒绝（系统不再弹窗）则弹说明框引导跳本应用设置页手动授权，
+ * 返回本页由 {@link #onResume} 检测授权上升沿自动补重连；蓝牙未开时弹系统
  * 一键开启确认框（不可用则降级跳设置页），开启返回后自动补重连/续接选设备。</p>
  *
  * <p>与其它子页一致，返回上一页交由系统返回键触发 MainActivity.navigateBack()。</p>
@@ -81,6 +85,9 @@ public class BluetoothTestFragment extends Fragment implements SppNotifyManager.
     /** 上次 onResume 时的蓝牙状态快照：检测"去设置里手动打开后返回"的上升沿，页面外路径也能续接 */
     private boolean lastResumeBluetoothOn = false;
 
+    /** 上次 onResume 时的权限缺失快照：检测"去系统设置手动授权后返回"的上升沿，补重连+提示 */
+    private boolean lastResumePermissionsMissing = true;
+
     /** 最近一次弹"蓝牙未开"引导框的时刻：重连退避命中蓝牙仍未开时会反复回调，防连环骚扰 */
     private long lastBtPromptMs = 0L;
 
@@ -109,20 +116,32 @@ public class BluetoothTestFragment extends Fragment implements SppNotifyManager.
     /** 多权限一次性请求器：全部授予才真正打开转发开关 */
     private final ActivityResultLauncher<String[]> permissionLauncher =
             registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), grantedMap -> {
-                boolean allGranted = true;
-                for (Boolean granted : grantedMap.values()) {
-                    if (!Boolean.TRUE.equals(granted)) {
-                        allGranted = false;
-                        break;
+                List<String> denied = new ArrayList<>();
+                for (String permission : grantedMap.keySet()) {
+                    if (!Boolean.TRUE.equals(grantedMap.get(permission))) {
+                        denied.add(permission);
                     }
                 }
-                if (allGranted) {
+                if (denied.isEmpty()) {
                     appendRecord("权限授予完成，启动转发");
                     manager.setEnabled(true);
+                    return;
+                }
+                // 开关先回弹：无论走哪条恢复路径，都不保留"看似已开"的假状态
+                setSwitchCheckedQuietly(false);
+                // 二次区分：仍可向系统申请（ rationale=true，下次还会弹窗）vs 永久拒绝
+                // （"不允许/禁止"后系统不再弹窗，只能引导去设置页手动授权）
+                List<String> permanently = new ArrayList<>();
+                for (String permission : denied) {
+                    if (!ActivityCompat.shouldShowRequestPermissionRationale(requireActivity(), permission)) {
+                        permanently.add(permission);
+                    }
+                }
+                if (permanently.isEmpty()) {
+                    appendRecord("权限被拒绝，无法转发来电/短信；再打开开关可重新授权");
                 } else {
-                    // 任一关键权限被拒：链路无法工作，开关回弹并说明原因
-                    appendRecord("权限被拒绝，无法转发来电/短信");
-                    setSwitchCheckedQuietly(false);
+                    appendRecord("权限已被永久拒绝，系统不再弹窗：" + permissionSummary(permanently));
+                    showPermissionSettingsDialog(permanently);
                 }
             });
 
@@ -176,9 +195,26 @@ public class BluetoothTestFragment extends Fragment implements SppNotifyManager.
     public void onResume() {
         super.onResume();
         if (manager != null) {
+            // 权限缺失→已授予上升沿（含去系统设置页手动授权后返回）：
+            // Manager 缺权限时会退避重试，这里立即补一次重连提速，并提示恢复
+            boolean nowMissing = missingRuntimePermissions();
+            if (lastResumePermissionsMissing && !nowMissing) {
+                appendRecord("检测到权限已授予");
+                if (manager.isEnabled() && !manager.isConnected()) {
+                    manager.reconnectNow();
+                }
+            }
+            lastResumePermissionsMissing = nowMissing;
+
             if (!manager.isEnabled() && manager.isPersistedEnabled()) {
-                appendRecord("检测到上次为开启状态，自动恢复转发");
-                manager.setEnabled(true);
+                if (nowMissing) {
+                    // 上次为开启但权限被永久拒绝：自动恢复无意义且刷不出系统弹窗，
+                    // 保持回弹状态，由 refreshUi 的缺权限提示引导用户去设置授权
+                    appendRecord("缺少权限无法恢复转发，请在设置中授权后重新打开开关");
+                } else {
+                    appendRecord("检测到上次为开启状态，自动恢复转发");
+                    manager.setEnabled(true);
+                }
             }
             // 蓝牙关→开上升沿（含用户绕开确认框、去系统设置手动打开后返回）：
             // 补一次连接，并续接之前预约的"开后选设备"，页面外路径也不丢流程
@@ -243,6 +279,69 @@ public class BluetoothTestFragment extends Fragment implements SppNotifyManager.
     private boolean granted(String permission) {
         return ContextCompat.checkSelfPermission(requireContext(), permission)
                 == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** 转发所需运行时权限是否仍缺失（与 requestPermissionsThenEnable 的清单口径一致） */
+    private boolean missingRuntimePermissions() {
+        if (!granted(Manifest.permission.READ_PHONE_STATE)) {
+            return true;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return !granted(Manifest.permission.BLUETOOTH_CONNECT)
+                    || !granted(Manifest.permission.BLUETOOTH_SCAN);
+        }
+        return false;
+    }
+
+    /** 权限名 → 用户可读说明：弹窗/提示语里说清"缺哪一个、影响什么" */
+    private String permissionSummary(List<String> permissions) {
+        StringBuilder sb = new StringBuilder();
+        for (String permission : permissions) {
+            if (sb.length() > 0) {
+                sb.append("、");
+            }
+            if (Manifest.permission.READ_PHONE_STATE.equals(permission)) {
+                sb.append("通话（获取来电号码）");
+            } else if (Manifest.permission.BLUETOOTH_CONNECT.equals(permission)) {
+                sb.append("蓝牙连接");
+            } else if (Manifest.permission.BLUETOOTH_SCAN.equals(permission)) {
+                sb.append("蓝牙扫描（选择设备）");
+            } else {
+                sb.append(permission);
+            }
+        }
+        return sb.toString();
+    }
+
+    /**
+     * 永久拒绝后的唯一恢复通道：弹说明框引导跳本 App 的系统权限设置页手动授权。
+     *
+     * <p>系统弹窗已不再出现（"禁止"后权限进入永久拒绝态），此处用应用内对话框讲清
+     * 缺哪个权限、影响什么功能，跳设置返回后由 {@link #onResume} 检测授权完成自动续接。</p>
+     */
+    private void showPermissionSettingsDialog(List<String> denied) {
+        if (binding == null) {
+            return;     // 授权结果可能晚于页面退场
+        }
+        new AlertDialog.Builder(requireContext())
+                .setTitle("需要手动授权")
+                .setMessage("「" + permissionSummary(denied) + "」权限已被禁止，系统不会再弹出授权窗口。\n"
+                        + "请在设置中手动开启后返回本页，转发将自动恢复。")
+                .setPositiveButton("去设置", (dialog, which) -> openAppPermissionSettings())
+                .setNegativeButton("稍后", null)
+                .show();
+    }
+
+    /** 跳本 App 的系统应用详情页（各 ROM 均从此进入权限管理）；失败兜底为文字提示 */
+    private void openAppPermissionSettings() {
+        try {
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            // package: URI 各版本通用（Uri.fromPackageName 需 API29+，minSdk23 不可用）
+            intent.setData(Uri.parse("package:" + requireContext().getPackageName()));
+            startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            binding.tvHint.setText("无法打开应用设置页，请到系统设置中找到本应用手动授权");
+        }
     }
 
     /** 手机蓝牙是否就绪（未开启时 Manager 内部已兜底提示，此处仅设备列表用得到） */
@@ -380,6 +479,9 @@ public class BluetoothTestFragment extends Fragment implements SppNotifyManager.
         setSwitchCheckedQuietly(manager.isEnabled());
         refreshDeviceLabel();
         renderState(manager.isConnected(), currentStateDesc());
+        // 开关开着但运行时权限缺失（多为设置页撤回后返回）：显式提示，别让用户对着灰状态猜
+        binding.tvHint.setText(manager.isEnabled() && missingRuntimePermissions()
+                ? "缺少通话/蓝牙权限，来电短信无法转发，请在系统设置中授权" : "");
     }
 
     // ==================== 蓝牙开启引导（本页闭环，不要求用户自己跑去设置） ====================

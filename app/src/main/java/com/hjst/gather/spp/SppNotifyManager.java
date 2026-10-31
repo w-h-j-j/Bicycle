@@ -18,6 +18,8 @@ import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 
@@ -132,6 +134,15 @@ public class SppNotifyManager {
     /** 常驻写线程（开关期间存活） */
     private Thread writerThread;
     private volatile boolean writerThreadAlive = false;
+
+    /**
+     * 拆链执行器（单线程）：{@code socket.close()} 及流的 close() 是<b>同步阻塞</b>调用，
+     * 对端假死（掉电/超范围）时可阻塞数秒直到协议栈超时。历史上这些关闭直接在主线程
+     * 执行（保活判定假死、关开关、重连、换设备），是「服务端断开后 APP 卡死(ANR)」的根因。
+     * 现统一把真正的 close 动作投递到此后台线程串行执行；单线程保证多次拆链有序、不并发。
+     */
+    private final ExecutorService closerExecutor = Executors.newSingleThreadExecutor(
+            runnable -> new Thread(runnable, "spp-closer"));
 
     /** 保活时间戳（毫秒）：tx=最近一次写出，rx=最近一次收到（含 PONG），假死判定用 */
     private volatile long lastTxMs = 0L;
@@ -483,25 +494,40 @@ public class SppNotifyManager {
         mainHandler.postDelayed(this::attemptConnect, delay);
     }
 
-    /** 关闭当前链路的所有通道并置空 —— 阻塞中的 readLine/write 随之抛异常唤醒对应线程 */
+    /**
+     * 关闭当前链路的所有通道并置空 —— 阻塞中的 readLine/write 随之抛异常唤醒对应线程。
+     *
+     * <p><b>线程纪律（ANR 修复关键）</b>：本方法可在主线程被调用（保活判定假死、
+     * setEnabled(false)、reconnectNow、bindDevice）。因此这里<b>只同步置空字段</b>
+     * （状态立即收敛、并发调用幂等），真正的 close（会阻塞数秒）投递到
+     * {@link #closerExecutor} 后台单线程串行执行，绝不在调用线程上碰蓝牙 IO。</p>
+     */
     private void closeCurrentLink() {
         BufferedReader r = reader;
         OutputStream w = writer;
         BluetoothSocket s = socket;
+        // 同步置空：isConnected() 立即变 false、Writer/ReadThread 下一轮判空退出；
+        // 并发重入时后续调用捕获到的都是 null，天然幂等（不会重复投递关闭）
         reader = null;
         writer = null;
         socket = null;
-        if (r != null) {
-            try { r.close(); } catch (IOException ignore) { }
+        if (r == null && w == null && s == null) {
+            return;     // 无链路可拆（已被其它路径关闭过），直接返回
         }
-        if (w != null) {
-            try { w.close(); } catch (IOException ignore) { }
-        }
-        if (s != null) {
-            try { s.close(); } catch (IOException e) {
-                XLog.d(TAG, "socket 关闭异常（多因已断开）：" + e.getMessage());
+        // 阻塞式拆链放后台：close 会唤醒阻塞在旧流上的 read/write 线程
+        closerExecutor.execute(() -> {
+            if (r != null) {
+                try { r.close(); } catch (IOException ignore) { }
             }
-        }
+            if (w != null) {
+                try { w.close(); } catch (IOException ignore) { }
+            }
+            if (s != null) {
+                try { s.close(); } catch (IOException e) {
+                    XLog.d(TAG, "socket 关闭异常（多因已断开）：" + e.getMessage());
+                }
+            }
+        });
     }
 
     /** 只关 socket 的局部工具（握手失败路径此时流尚未装配） */
