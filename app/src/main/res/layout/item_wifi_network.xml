@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 周边网络列表项（截图 3 白卡片）：绿色信号格 + SSID/加密徽标/dBm + 锁 + 箭头。
+     整行可点，bg_wifi_card_white 自带 state_pressed（按下转浅灰）。
+     连接中态：徽标换淡蓝「连接中」+ 转圈，等待反馈不依赖弹窗。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    android:background="@drawable/bg_wifi_card_white"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="14dp">
+
+    <com.hjst.gather.widget.WifiSignalBars
+        android:id="@+id/sig_bars"
+        android:layout_width="26dp"
+        android:layout_height="20dp" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/tv_ssid"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textColor="@color/wifi_text_dark"
+            android:textSize="17sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <!-- 加密徽标（淡橙）；连接中时换淡蓝「连接中」；开放网络隐藏 -->
+            <TextView
+                android:id="@+id/tv_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_wifi_badge_enc"
+                android:paddingLeft="6dp"
+                android:paddingTop="2dp"
+                android:paddingRight="6dp"
+                android:paddingBottom="2dp"
+                android:text="加密"
+                android:textColor="@color/wifi_badge_enc_text"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/tv_rssi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:textColor="@color/wifi_text_gray"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- 连接中转圈：与徽标共同构成等待反馈 -->
+    <ProgressBar
+        android:id="@+id/pb_connecting"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="8dp"
+        android:indeterminate="true"
+        android:indeterminateTint="@color/wifi_accent"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/iv_lock"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="8dp"
+        android:contentDescription="加密网络"
+        android:src="@drawable/ic_wifi_lock"
+        app:tint="@color/wifi_text_gray" />
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="4dp"
+        android:contentDescription="进入连接"
+        android:src="@drawable/ic_chevron_right"
+        app:tint="@color/wifi_hint_gray" />
+</LinearLayout>

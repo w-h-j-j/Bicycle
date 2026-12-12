@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「连接中」徽标淡蓝底（等待态，与加密徽标同尺寸同圆角） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/wifi_badge_ing_bg" />
+    <corners android:radius="4dp" />
+</shape>

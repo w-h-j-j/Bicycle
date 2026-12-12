@@ -36,6 +36,18 @@
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <!-- ================================================================ -->
 
+    <!-- WiFi 连接模块 ======================================================
+         ACCESS/CHANGE_WIFI_STATE 为普通权限声明即生效；
+         Android 13+ 扫描改用 NEARBY_WIFI_DEVICES（neverForLocation 免得被当成定位连坐），
+         低版本扫描仍依赖已声明的 ACCESS_FINE_LOCATION（运行时申请） -->
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission
+        android:name="android.permission.NEARBY_WIFI_DEVICES"
+        android:usesPermissionFlags="neverForLocation"
+        tools:targetApi="tiramisu" />
+    <!-- ================================================================ -->
+
     <application
         android:name=".App"
         android:allowBackup="true"

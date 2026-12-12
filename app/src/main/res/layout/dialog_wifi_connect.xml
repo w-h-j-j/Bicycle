@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WiFi 密码弹窗内容视图（截图 4，由 WifiFragment 装进 AlertDialog，窗口背景设透明）。
+     结构：头部(图标+连接网络/SSID+信号质量) → 分隔线 → 网络密码输入(锁前缀+眼睛切换)
+           → 大小写提示 → 就地错误行 → 整宽「连接」→ 整宽「取消」。
+     交互约定：校验失败弹窗保留并就地显示红字原因；提交成功立即关弹窗，
+     等待态转移到列表项（连接中徽标+转圈）。
+     按钮用 AppCompatButton + selector：MaterialButton 会忽略 android:background 丢失按下态。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_wifi_dialog"
+    android:orientation="vertical"
+    android:padding="20dp">
+
+    <!-- ===== 头部：图标 + 网络名 + 信号质量 ===== -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <FrameLayout
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_wifi_icon_tile">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_gravity="center"
+                android:contentDescription="WiFi"
+                android:src="@drawable/ic_wifi"
+                app:tint="@color/wifi_accent" />
+        </FrameLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="连接网络"
+                android:textColor="@color/wifi_text_gray"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tv_dialog_ssid"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/wifi_text_dark"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="end"
+            android:orientation="vertical">
+
+            <com.hjst.gather.widget.WifiSignalBars
+                android:id="@+id/sig_dialog"
+                android:layout_width="26dp"
+                android:layout_height="18dp" />
+
+            <TextView
+                android:id="@+id/tv_dialog_quality"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="良好"
+                android:textColor="@color/wifi_signal_on"
+                android:textSize="12sp" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="16dp"
+        android:background="@color/wifi_divider" />
+
+    <!-- ===== 密码区：开放网络时整块隐藏 ===== -->
+    <TextView
+        android:id="@+id/tv_pwd_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="网络密码"
+        android:textColor="@color/wifi_text_mid"
+        android:textSize="14sp" />
+
+    <LinearLayout
+        android:id="@+id/group_password"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_wifi_edit"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="12dp"
+        android:paddingRight="8dp">
+
+        <ImageView
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:contentDescription="密码"
+            android:src="@drawable/ic_wifi_lock"
+            app:tint="@color/wifi_accent" />
+
+        <EditText
+            android:id="@+id/et_password"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:background="@null"
+            android:hint="请输入密码"
+            android:inputType="textPassword"
+            android:maxLines="1"
+            android:textColor="@color/wifi_text_dark"
+            android:textColorHint="@color/wifi_hint_gray"
+            android:textSize="15sp" />
+
+        <ImageButton
+            android:id="@+id/btn_eye"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_wifi_eye_btn"
+            android:contentDescription="切换密码可见"
+            android:src="@drawable/ic_eye_off"
+            app:tint="@color/wifi_text_mid" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/group_pwd_hint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="14dp"
+            android:layout_height="14dp"
+            android:contentDescription="提示"
+            android:src="@drawable/ic_info_outline"
+            app:tint="@color/wifi_text_gray" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:text="密码区分大小写"
+            android:textColor="@color/wifi_text_gray"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <!-- 就地失败原因：默认隐藏，校验不通过时显示红字，弹窗不关 -->
+    <TextView
+        android:id="@+id/tv_dialog_error"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:textColor="@color/wifi_error"
+        android:textSize="12sp"
+        android:visibility="gone" />
+
+    <!-- ===== 整宽操作按钮：连接(深蓝) / 取消(白描边) =====
+         连接按钮不用 AppCompatButton+drawableStart：compound drawable 会被钉在按钮左边缘、
+         文字单独居中，箭头与「连接」分家（实测 UI 问题）。
+         改为整宽可点容器 + 内部水平居中的「箭头+文字」，selector 背景承担按下态。 -->
+    <LinearLayout
+        android:id="@+id/btn_connect"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="18dp"
+        android:background="@drawable/bg_wifi_btn_primary"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:contentDescription="连接"
+            android:src="@drawable/ic_arrow_forward"
+            app:tint="@color/white" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="连接"
+            android:textColor="@color/white"
+            android:textSize="16sp" />
+    </LinearLayout>
+
+    <androidx.appcompat.widget.AppCompatButton
+        android:id="@+id/btn_cancel"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginTop="10dp"
+        android:background="@drawable/bg_wifi_btn_outline"
+        android:minWidth="0dp"
+        android:minHeight="0dp"
+        android:stateListAnimator="@null"
+        android:text="取消"
+        android:textAllCaps="false"
+        android:textColor="@color/wifi_text_mid"
+        android:textSize="16sp" />
+</LinearLayout>

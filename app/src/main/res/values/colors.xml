@@ -51,4 +51,39 @@
     <color name="compass_text_dark">#333333</color>     <!-- 表盘字母/正文深灰 -->
     <color name="compass_text_gray">#9A9A9A</color>     <!-- 次要说明文字 -->
     <color name="compass_quality_ok">#4CAF50</color>    <!-- 校准质量：高 -->
+
+    <!-- WiFi 页配色（按截图 iOS 设置风格：浅灰底 + 白卡片 + 蓝色强调 + 绿色信号） -->
+    <color name="wifi_page_bg">#F1F2F4</color>          <!-- 页面背景浅灰 -->
+    <color name="wifi_tile_bg">#D9EAF7</color>          <!-- 头部/弹窗 WiFi 图标浅蓝圆角底 -->
+    <color name="wifi_accent">#2196F3</color>           <!-- 主蓝：开关/开启按钮/输入框描边 -->
+    <color name="wifi_accent_pressed">#1976D2</color>   <!-- 开启按钮按下态 -->
+    <color name="wifi_primary">#1565C0</color>          <!-- 弹窗连接按钮深蓝 -->
+    <color name="wifi_primary_pressed">#0D47A1</color>  <!-- 弹窗连接按钮按下态 -->
+    <color name="wifi_text_dark">#1A1A1A</color>        <!-- 标题/SSID 深黑 -->
+    <color name="wifi_text_mid">#6B6B70</color>         <!-- 弹窗标签/取消按钮中灰 -->
+    <color name="wifi_text_gray">#9E9E9E</color>        <!-- 分组标题/dBm 次要灰 -->
+    <color name="wifi_hint_gray">#A0A0A5</color>        <!-- 空态/副标题说明灰 -->
+    <color name="wifi_state_on">#4CAF50</color>         <!-- 已开启/读取中 绿色状态字 -->
+    <color name="wifi_spinner">#673AB7</color>          <!-- 头部扫描转圈紫色 -->
+    <color name="wifi_signal_on">#34C759</color>        <!-- 信号格点亮绿 -->
+    <color name="wifi_signal_off">#C8E6C9</color>       <!-- 信号格未点亮淡绿 -->
+    <color name="wifi_badge_enc_bg">#FCEBC9</color>     <!-- 「加密」徽标淡橙底 -->
+    <color name="wifi_badge_enc_text">#E8A23C</color>   <!-- 「加密」徽标橙字 -->
+    <color name="wifi_badge_ing_bg">#D9EAF7</color>     <!-- 「连接中」徽标淡蓝底 -->
+    <color name="wifi_connected_bg">#DCEAF6</color>     <!-- 已连接卡片淡蓝底 -->
+    <color name="wifi_connected_pressed">#CFE0F0</color> <!-- 已连接卡片按下态（整卡可点看详情） -->
+    <color name="wifi_connected_border">#A9CCE8</color> <!-- 已连接卡片蓝描边 -->
+    <color name="wifi_disconnect">#E53935</color>       <!-- 「断开」红字 -->
+    <color name="wifi_error">#E53935</color>            <!-- 失败原因红字 -->
+    <color name="wifi_icon_off">#C9C9CE</color>         <!-- 关闭态中央大图标浅灰 -->
+    <color name="wifi_icon_muted">#78909C</color>       <!-- 关闭态头部图标蓝灰 -->
+    <color name="wifi_card_pressed">#F0F0F0</color>     <!-- 白卡片/描边按钮按下态 -->
+    <color name="wifi_outline_border">#D5D5DA</color>   <!-- 取消按钮描边灰 -->
+    <color name="wifi_eye_bg">#EFEFF1</color>           <!-- 密码可见切换按钮浅灰底 -->
+    <color name="wifi_eye_pressed">#E0E0E0</color>      <!-- 密码可见切换按钮按下态 -->
+    <color name="wifi_switch_on_track">#90CAF9</color>  <!-- 开关开启轨道浅蓝 -->
+    <color name="wifi_switch_off_track">#E6E0E9</color> <!-- 开关关闭轨道淡紫灰 -->
+    <color name="wifi_switch_on_thumb">#2196F3</color>  <!-- 开关开启滑块蓝 -->
+    <color name="wifi_switch_off_thumb">#79747E</color> <!-- 开关关闭滑块灰 -->
+    <color name="wifi_divider">#EEEEEE</color>          <!-- 弹窗头部分隔线 -->
 </resources>

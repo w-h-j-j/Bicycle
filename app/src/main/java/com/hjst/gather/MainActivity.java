@@ -27,6 +27,7 @@ import com.hjst.gather.fragments.DashboardFragment;
 import com.hjst.gather.fragments.OkHttpTestFragment;
 import com.hjst.gather.fragments.LedControlFragment;
 import com.hjst.gather.fragments.TTSFragment;
+import com.hjst.gather.fragments.WifiFragment;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -119,6 +120,12 @@ public class MainActivity extends AppCompatActivity {
                 "我的蓝牙",
                 R.drawable.bg_icon_circle_blue,
                 BluetoothTestFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_wifi,
+                "WiFi连接",
+                R.drawable.bg_icon_circle_cyan,
+                WifiFragment.class.getName()
         ));
     }
 

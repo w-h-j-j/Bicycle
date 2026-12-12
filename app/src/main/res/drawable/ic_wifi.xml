@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WiFi 图标：三段圆弧 + 圆点（iOS 设置风格）。
+     弧线用 stroke 绘制、圆点用 fill，ImageView 的 app:tint 会同时作用于两者，
+     因此同一份资源可在菜单(默认深黑)/页头(蓝)/关闭态(蓝灰)间复用。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M3.6,9.6 Q12,2.8 20.4,9.6"
+        android:strokeColor="#FF212121"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M6.4,12.6 Q12,8.2 17.6,12.6"
+        android:strokeColor="#FF212121"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M9.2,15.6 Q12,13.4 14.8,15.6"
+        android:strokeColor="#FF212121"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M12,19.2 m-1.7,0 a1.7,1.7 0 1,0 3.4,0 a1.7,1.7 0 1,0 -3.4,0" />
+</vector>

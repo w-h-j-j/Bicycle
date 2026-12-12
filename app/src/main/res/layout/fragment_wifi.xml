@@ -1,0 +1,279 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- WiFi 页（按截图 iOS 设置风格）：
+         头部 = 浅蓝圆角图标 + WiFi 标题/状态字 + 扫描转圈 + iOS 开关；
+         内容二选一：关闭态中央引导（大图标 + 文案 + 开启按钮） / 开启态网络列表
+         （我的网络已连接卡片 + 其他网络白卡片列表）。
+         顶部系统状态栏与底部返回/刷新条不做：返回走 MainActivity.onBackPressed()，
+         刷新由进页自动扫描 + 空态文案点击承担。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/wifi_page_bg"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- ===== 头部行 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="@drawable/bg_wifi_icon_tile">
+
+                <ImageView
+                    android:id="@+id/iv_header_icon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="WiFi 状态图标"
+                    android:src="@drawable/ic_wifi"
+                    app:tint="@color/wifi_accent" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="WiFi"
+                    android:textColor="@color/wifi_text_dark"
+                    android:textSize="22sp"
+                    android:textStyle="bold" />
+
+                <!-- 状态字：已关闭(灰) / 读取中...(绿) / 已开启(绿)，由 WifiFragment 切换 -->
+                <TextView
+                    android:id="@+id/tv_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="已关闭"
+                    android:textColor="@color/wifi_text_gray"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- 扫描进行中的紫色转圈（截图 2），扫完隐藏 -->
+            <ProgressBar
+                android:id="@+id/pb_header"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="10dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/wifi_spinner"
+                android:visibility="gone" />
+
+            <com.hjst.gather.widget.IosSwitchView
+                android:id="@+id/sw_wifi"
+                android:layout_width="64dp"
+                android:layout_height="32dp" />
+        </LinearLayout>
+
+        <!-- ===== 内容区：关闭态 / 开启态 互斥 ===== -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="24dp"
+            android:layout_weight="1">
+
+            <!-- 关闭态：中央大图标 + 说明 + 开启按钮 -->
+            <LinearLayout
+                android:id="@+id/group_off"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:contentDescription="WiFi 已关闭"
+                    android:src="@drawable/ic_wifi_off"
+                    app:tint="@color/wifi_icon_off" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28dp"
+                    android:text="WiFi 已关闭"
+                    android:textColor="@color/wifi_text_gray"
+                    android:textSize="18sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="开启 WiFi 以扫描并连接网络"
+                    android:textColor="@color/wifi_hint_gray"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatButton
+                    android:id="@+id/btn_enable"
+                    android:layout_width="wrap_content"
+                    android:layout_height="48dp"
+                    android:layout_marginTop="36dp"
+                    android:background="@drawable/bg_wifi_btn_enable"
+                    android:drawableStart="@drawable/ic_wifi"
+                    android:drawablePadding="8dp"
+                    android:drawableTint="@color/white"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp"
+                    android:paddingLeft="28dp"
+                    android:paddingRight="28dp"
+                    android:stateListAnimator="@null"
+                    android:text="开启 WiFi"
+                    android:textAllCaps="false"
+                    android:textColor="@color/white"
+                    android:textSize="16sp" />
+            </LinearLayout>
+
+            <!-- 开启态：我的网络 + 其他网络，整体可滚动 -->
+            <ScrollView
+                android:id="@+id/group_on"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/tv_my_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="我的网络"
+                        android:textColor="@color/wifi_text_gray"
+                        android:textSize="15sp"
+                        android:visibility="gone" />
+
+                    <!-- 已连接卡片：对勾 + 已连接/SSID + 右侧红色「断开」。
+                         整卡可点弹网络详情；「断开」为独立可点子 View，点击被子 View 消费不会触发整卡 -->
+                    <LinearLayout
+                        android:id="@+id/card_connected"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:background="@drawable/bg_wifi_connected_card"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        android:padding="14dp"
+                        android:visibility="gone">
+
+                        <ImageView
+                            android:layout_width="22dp"
+                            android:layout_height="22dp"
+                            android:contentDescription="已连接"
+                            android:src="@drawable/ic_check_circle" />
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="已连接"
+                                android:textColor="@color/wifi_text_gray"
+                                android:textSize="12sp" />
+
+                            <TextView
+                                android:id="@+id/tv_connected_ssid"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:ellipsize="end"
+                                android:maxLines="1"
+                                android:textColor="@color/wifi_text_dark"
+                                android:textSize="17sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_disconnect"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:background="?android:attr/selectableItemBackgroundBorderless"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:padding="8dp"
+                            android:text="断开"
+                            android:textColor="@color/wifi_disconnect"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_other_label"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="18dp"
+                        android:text="其他网络"
+                        android:textColor="@color/wifi_text_gray"
+                        android:textSize="15sp" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/rv_networks"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:nestedScrollingEnabled="false"
+                        android:overScrollMode="never"
+                        android:scrollbars="none" />
+
+                    <!-- 空态区：扫描中 = 转圈动画 + 文案；扫完无结果 = 可点击重扫文案。
+                         WiFi 刚开启时系统扫描约 2s 才出结果，此间用动画覆盖空窗避免「像没反应」 -->
+                    <LinearLayout
+                        android:id="@+id/group_empty"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="48dp"
+                        android:gravity="center"
+                        android:orientation="vertical">
+
+                        <ProgressBar
+                            android:id="@+id/pb_empty"
+                            android:layout_width="36dp"
+                            android:layout_height="36dp"
+                            android:indeterminate="true"
+                            android:indeterminateTint="@color/wifi_accent"
+                            android:visibility="gone" />
+
+                        <TextView
+                            android:id="@+id/tv_empty"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:gravity="center"
+                            android:padding="12dp"
+                            android:text="正在扫描周边网络…"
+                            android:textColor="@color/wifi_hint_gray"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+    </LinearLayout>
+</layout>
