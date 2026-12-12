@@ -4,7 +4,10 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.wifi.ScanResult;
+import android.net.wifi.SupplicantState;
 import android.net.wifi.WifiInfo;
 import android.net.wifi.WifiManager;
 import android.os.Handler;
@@ -103,8 +106,18 @@ public class WifiScanner {
         mainHandler.post(() -> callback.onResult(buildItems(), true));
     }
 
-    /** 当前已连接 SSID；未连接/WiFi 关闭返回 null */
+    /** 当前已连接 SSID；未连接/WiFi 关闭/尝试关联中返回 null。
+     *  错密码尝试期间 WifiInfo.getSSID() 会短暂变成目标网络（实测误报「已连接」卡片），
+     *  故只有链路 DetailedState.CONNECTED 才认 SSID；尝试检测请用 getRawSsid() */
     public String getCurrentSsid() {
+        if (queryWifiState() != NetworkInfo.DetailedState.CONNECTED) {
+            return null;
+        }
+        return getRawSsid();
+    }
+
+    /** WifiInfo 原始 SSID（尝试期间可能是目标网络但并未连上）：仅供 Watcher 标记「尝试过」，UI 禁用 */
+    public String getRawSsid() {
         WifiInfo info = wifiManager.getConnectionInfo();
         if (info == null) {
             return null;
@@ -120,6 +133,12 @@ public class WifiScanner {
 
     public boolean isConnectedTo(String ssid) {
         return ssid != null && ssid.equals(getCurrentSsid());
+    }
+
+    /** 当前 supplicant 状态（Watcher 种子用；高版本可能恒为 INVALID，仅作握手阶段排除依据） */
+    public SupplicantState currentSupplicantState() {
+        WifiInfo info = wifiManager.getConnectionInfo();
+        return info != null ? info.getSupplicantState() : SupplicantState.DISCONNECTED;
     }
 
     /** 从最近一次扫描快照中查指定 SSID 的条目（详情弹窗用）；未扫到返回 null */
@@ -146,6 +165,15 @@ public class WifiScanner {
     }
 
     // ==================== 内部实现 ====================
+
+    /** WiFi 链路详细状态：「真正连上」的唯一依据（SupplicantState 高版本不可靠） */
+    @SuppressWarnings("deprecation")
+    private NetworkInfo.DetailedState queryWifiState() {
+        ConnectivityManager cm = (ConnectivityManager) appContext
+                .getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo ni = cm.getNetworkInfo(ConnectivityManager.TYPE_WIFI);
+        return ni != null ? ni.getDetailedState() : NetworkInfo.DetailedState.DISCONNECTED;
+    }
 
     /** startScan 包装：缺权限/节流返回 false，避免 lambda 捕获非 final 变量 */
     private boolean tryStartScan() {
