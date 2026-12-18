@@ -48,6 +48,19 @@
         tools:targetApi="tiramisu" />
     <!-- ================================================================ -->
 
+    <!-- FIT 骑行记录 ======================================================
+         录制期先写应用私有目录（免权限），结束时复制到公共 Download/fit：
+         Android 10+ 走 MediaStore.Downloads，读写本应用创建的文件无需任何存储权限；
+         Android 9- 直接 File API，需要传统存储权限，故用 maxSdkVersion 限定到 28。
+         不申请 MANAGE_EXTERNAL_STORAGE：本应用只读写自己创建的记录。 -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <uses-permission
+        android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
+    <!-- ================================================================ -->
+
     <application
         android:name=".App"
         android:allowBackup="true"

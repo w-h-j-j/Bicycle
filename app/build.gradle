@@ -90,4 +90,7 @@ dependencies {
     implementation 'com.squareup.okhttp3:logging-interceptor:4.11.0'
     implementation 'com.squareup.retrofit2:converter-gson:2.9.0'
 
+    // 官方 Garmin FIT SDK：零传递依赖，Java 8 目标，文件头/CRC/字段换算全部内置
+    implementation 'com.garmin:fit:21.223.0'
+
 }

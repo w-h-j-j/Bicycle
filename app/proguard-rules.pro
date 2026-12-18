@@ -40,3 +40,8 @@
 
 # 保留 Fragment 无参构造函数（MainActivity 通过 Class.forName 反射创建需要）
 -keep class com.hjst.gather.fragments.** { <init>(); }
+
+# ============ Garmin FIT SDK ============
+# Mesg 子类靠静态 Mesg 定义表与字段类型分派工作，混淆类名/字段名会让解码端字段类型错配
+-keep class com.garmin.fit.** { *; }
+-dontwarn com.garmin.fit.**
