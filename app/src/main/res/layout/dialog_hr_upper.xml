@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- Zn 上限输入弹窗：标题（Z1~Z5 上限）+「描边输入框 + 单位(% Max HR / % HRR / % LTHR)」
+         + 实时换算预览「= X bpm」+ 基准信息行（Max HR/HRR/LTHR）+ 取消/确定。
+         标题、单位、初值、预览文案由 FragmentHrZone 在弹出时设置并随输入刷新。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="34px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            android:id="@+id/tv_upper_title"
+            style="@style/SettingsDialogTitle"
+            android:text="Z1 上限" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24px"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/et_upper"
+                style="@style/NumberBox"
+                android:autofillHints=""
+                android:inputType="number"
+                android:text="50" />
+
+            <TextView
+                android:id="@+id/tv_upper_unit"
+                style="@style/NumberUnit"
+                android:text="% Max HR" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tv_upper_preview"
+            style="@style/HrPreviewBpm"
+            android:text="= 95 bpm" />
+
+        <TextView
+            android:id="@+id/tv_upper_base"
+            style="@style/HrPreviewBase"
+            android:text="Max HR: 190 bpm" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_upper_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_upper_confirm"
+                style="@style/DialogConfirm"
+                android:text="确定" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

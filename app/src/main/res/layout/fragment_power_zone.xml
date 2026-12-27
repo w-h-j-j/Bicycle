@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 功率区间页（我的资料 → 训练区间 → 功率区间）：
+         头部 + 可滚动正文 + 底部 ←/✓ 栏。正文含：
+         ① 基准 FTP 行（点开数字弹窗，单位 W）；
+         ② 7 个功率区间列表（代码 inflate，点前 6 行弹「Zn 上限」按 %FTP 实时换算瓦特）；
+         ③ 恢复默认数据。计算/持久化在 FragmentPowerZone，复用「心率区间页」的 Hr* 样式与 item_hr_zone / dialog_hr_upper。
+         尺寸一律 px 写死。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部 ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="功率区间"
+                    android:src="@drawable/ic_bolt"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="功率区间"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 基准功率 FTP ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="基准功率" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_ftp"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_single">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="FTP 功能阈值功率" />
+
+                            <TextView
+                                android:id="@+id/tv_ftp"
+                                style="@style/SettingsRowValue"
+                                android:text="250 W" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 区间列表（代码 inflate 7 行） ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="功率区间" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/ll_pw_zones"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- ===== 恢复默认数据 ===== -->
+                <TextView
+                    android:id="@+id/btn_pw_reset"
+                    style="@style/HrResetBtn"
+                    android:text="恢复默认数据" />
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末尾卡不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：原「← 返回 / ✓ 保存」并入 bottom_navi_style，返回键居左、操作键居右 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <ImageView
+                android:id="@+id/btn_pw_back"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="返回"
+                android:src="@drawable/ic_back_arrow" />
+
+            <ImageView
+                android:id="@+id/btn_pw_save"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="保存"
+                android:src="@drawable/ic_check" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

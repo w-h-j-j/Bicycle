@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 菜单2「训练」：斜放哑铃。设计稿是左上→右下（\）走向，上一版用 group rotation=45 转水平图形
+     结果转成了 /，所以这里直接按 45° 分解出端点坐标手写线段，不再依赖旋转方向的不确定性。
+     每端两片杠铃片（内侧长、外侧短）垂直于杆，杆穿过片心；strokeWidth 2.2 时墨迹范围
+     2.4..21.6，与设计稿实测的 2.4..21.6 对齐。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 杆：沿 (1,1) 方向 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M5.64,5.64L18.36,18.36" />
+    <!-- 左上端两片（沿 (1,-1) 方向） -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M5.63,11.29L11.29,5.63M3.52,7.76L7.76,3.52" />
+    <!-- 右下端两片 -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:pathData="M12.71,18.37L18.37,12.71M16.24,20.48L20.48,16.24" />
+</vector>

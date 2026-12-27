@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 通知面板：头部（图标块 + 页名）常驻，正文是左右滑动的 ViewPager2（设置 / 设备连接 / 消息三页），
+         底部三枚页码 —— 当前页是一条短横，其余是小圆点，随滑动实时切换。
+         头部标题与图标由 FragmentNotify 在 onPageSelected 里换，页面本身不画标题，避免滑动时出现两份标题。
+         截图最底部的 ‹ › 与灰色小条属系统导航栏，不在本布局内；页内返回走底部按钮栏 btn_back。尺寸一律 px 写死（480x800）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 当前页名 ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:id="@+id/iv_notify_icon"
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="当前页"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_notify_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="设置"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ===== 页码：三枚，代码按当前页换底与宽度；贴在按钮栏上方 ===== -->
+        <LinearLayout
+            android:id="@+id/ll_notify_dots"
+            android:layout_width="match_parent"
+            android:layout_height="20px"
+            android:layout_above="@id/layout_bottom_navi"
+            android:layout_marginBottom="14px"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <View
+                android:id="@+id/dot_notify_0"
+                style="@style/NotifyDot" />
+
+            <View
+                android:id="@+id/dot_notify_1"
+                style="@style/NotifyDot" />
+
+            <View
+                android:id="@+id/dot_notify_2"
+                style="@style/NotifyDot" />
+        </LinearLayout>
+
+        <!-- ===== 三页正文（offscreenPageLimit 只能代码设，XML 无此属性）：夹在头部与页码之间 ===== -->
+        <androidx.viewpager2.widget.ViewPager2
+            android:id="@+id/vp_notify"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_above="@id/ll_notify_dots" />
+
+        <!-- ===== 底部按钮栏：返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

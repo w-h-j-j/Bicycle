@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部状态栏「完成/保存」对勾：进入拖动模式后才显示。单条描边折线，
+     不用 ic_check_circle（那张把蓝底白勾写死在 fillColor 里，tint 会糊成实心圆）。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M3.2,12.6L9.4,18.6L20.8,6.2" />
+</vector>

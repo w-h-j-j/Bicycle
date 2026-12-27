@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 二级页内的小按钮底（海拔校准的「立即校准」「输入海拔」）：不可用时换灰底，
+     文字颜色配套走 res/color/settings_button_text -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:state_enabled="false"
+        android:drawable="@drawable/bg_settings_button_disabled" />
+    <item android:drawable="@drawable/bg_settings_button_normal" />
+</selector>

@@ -1,0 +1,437 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 隐私政策页（关于 → 法律信息 → 隐私政策）：「最后更新」胶囊 + 九节卡片 + 落款。
+         全文按截图写死在布局里；「最后更新」日期与正文由业务从配置/内置文案覆盖时，
+         直接 setText 对应 TextView 即可（各节标题下的第一段都给了 id 之外的通用样式）。
+         项目符号用「圆点 + 正文」横排，保证续行与首行左对齐。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="隐私政策"
+                    android:src="@drawable/ic_shield_info"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="隐私政策"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 最后更新 ===== -->
+                <LinearLayout style="@style/PrivacyChip">
+
+                    <ImageView
+                        style="@style/PrivacyChipIcon"
+                        android:contentDescription="最后更新"
+                        android:src="@drawable/ic_refresh" />
+
+                    <TextView
+                        android:id="@+id/tv_update_date"
+                        style="@style/PrivacyChipText"
+                        android:text="最后更新：2025年6月1日" />
+                </LinearLayout>
+
+                <!-- ===== 引言 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="引言"
+                                android:src="@drawable/ic_info_outline" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="引言" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="欢迎使用 Bike Computer（以下简称&quot;本应用&quot;）。本应用由广州准创科技有限公司（以下简称&quot;我们&quot;）开发并运营。我们深知个人信息对您的重要性，并将依据相关法律法规保护您的隐私。" />
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:layout_marginTop="18px"
+                        android:text="请您在使用本应用前仔细阅读本隐私政策。使用本应用即表示您已同意本政策的全部内容。" />
+                </LinearLayout>
+
+                <!-- ===== 我们收集的信息 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="我们收集的信息"
+                                android:src="@drawable/ic_sensor" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="我们收集的信息" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="为提供骑行数据记录与分析功能，本应用可能收集以下信息：" />
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="位置信息（GPS）：用于实时记录骑行轨迹、计算骑行距离、速度及海拔变化。位置数据仅在骑行会话激活时采集，并存储于本地设备。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="运动与健身数据：包括骑行时长、里程、平均速度、最大速度、爬升高度等骑行指标。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="传感器数据：如连接了外置心率带、踏频/速度传感器（通过蓝牙BLE），本应用将读取相关传感器数值用于实时显示。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="设备信息：操作系统版本、设备型号，用于兼容性分析与崩溃排查，不用于识别个人身份。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="应用使用数据：功能使用频率、崩溃日志（匿名化），用于改善应用性能。" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 蓝牙与外设权限 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="蓝牙与外设权限"
+                                android:src="@drawable/ic_bluetooth" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="蓝牙与外设权限" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="本应用通过蓝牙低功耗（BLE）协议与以下外设通信：心率监测设备、踏频传感器、速度传感器及其他符合 ANT+/BTLE 标准的骑行传感器。" />
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:layout_marginTop="18px"
+                        android:text="蓝牙扫描及连接权限仅用于发现并配对您主动选择的外设，不会用于追踪您周围其他设备。所有外设数据仅在本地处理，不上传至远程服务器。" />
+                </LinearLayout>
+
+                <!-- ===== 数据存储与安全 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="数据存储与安全"
+                                android:src="@drawable/ic_list_alt" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="数据存储与安全" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="您的骑行记录默认存储在本设备本地，不会自动上传至云端。我们采取合理的技术措施保障本地数据安全，防止未经授权的访问或篡改。" />
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:layout_marginTop="18px"
+                        android:text="若您使用&quot;导出&quot;功能将骑行数据分享至第三方平台（如 Strava、Komoot 等），则该数据受相应平台的隐私政策约束，请自行查阅。" />
+                </LinearLayout>
+
+                <!-- ===== 数据共享 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="数据共享"
+                                android:src="@drawable/ic_share" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="数据共享" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="我们不会出售、出租或以任何商业目的向第三方披露您的个人信息。以下情形除外：" />
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="经您明确授权或主动操作（如导出骑行文件至第三方应用）。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="为遵守适用法律法规或响应政府机关合法要求。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="为保护用户或公众安全所必要的情形。" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 您的权利 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="您的权利"
+                                android:src="@drawable/ic_tune" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="您的权利" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="您对本应用中的个人数据拥有以下权利：" />
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="访问权：随时在&quot;历史骑行&quot;页查看所有本地存储的骑行数据。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="删除权：可在应用内删除单条或全部骑行记录，卸载应用将同时清除本地数据。" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/PrivacyBullet">
+
+                        <TextView style="@style/PrivacyBulletDot" />
+
+                        <TextView
+                            style="@style/PrivacyBulletText"
+                            android:text="撤回权限：可随时在系统设置中关闭定位、蓝牙等权限，但可能影响部分核心功能的使用。" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 未成年人保护 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="未成年人保护"
+                                android:src="@drawable/ic_mood" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="未成年人保护" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="本应用不面向 14 周岁以下儿童。若您 是未成年人，请在监护人陪同下阅读并使用本应用。我们不会故意收集未成年人的个人信息。" />
+                </LinearLayout>
+
+                <!-- ===== 政策更新 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="政策更新"
+                                android:src="@drawable/ic_edit_note" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="政策更新" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="我们可能不定期更新本隐私政策。重大变更将通过应用内通知或更新日志告知您。建议您定期查看本页面以了解最新版本。继续使用本应用视为接受更新后的政策。" />
+                </LinearLayout>
+
+                <!-- ===== 联系我们 ===== -->
+                <LinearLayout style="@style/PrivacyCard">
+
+                    <LinearLayout style="@style/PrivacyCardHead">
+
+                        <FrameLayout style="@style/PrivacyCardTile">
+
+                            <ImageView
+                                style="@style/PrivacyCardTileIcon"
+                                android:contentDescription="联系我们"
+                                android:src="@drawable/ic_help" />
+                        </FrameLayout>
+
+                        <TextView
+                            style="@style/PrivacyCardTitle"
+                            android:text="联系我们" />
+                    </LinearLayout>
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:text="如您对本隐私政策有任何疑问或需要行使上述权利，请通过以下方式联系我们：" />
+
+                    <TextView
+                        style="@style/PrivacyBody"
+                        android:layout_marginTop="18px"
+                        android:text="公司名称：广州准创科技有限公司\n电子邮箱：info@xcadey.com" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/PrivacyFooter"
+                    android:text="广州准创科技有限公司\n© 2025 All rights reserved." />
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

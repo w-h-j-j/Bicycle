@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 搜索页扫描结果单项（SensorScanFragment + SensorScanAdapter）：
+     行1 广播名 + RSSI；行2 类型/广播计数/可连接性 + 已保存标记。
+     整行可点=保存并连接（一步完成），已保存设备点击则重连。尺寸 px 写死。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sensor_row"
+    android:orientation="vertical"
+    android:paddingLeft="16px"
+    android:paddingTop="12px"
+    android:paddingRight="16px"
+    android:paddingBottom="12px">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="未命名设备"
+            android:textColor="@color/set_text_title"
+            android:textSize="26px"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_rssi"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12px"
+            android:text="-60 dBm"
+            android:textColor="@color/set_text_sub"
+            android:textSize="20px" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4px"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_meta"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="速度踏频 · 广播 1 帧 · 可连接"
+            android:textColor="@color/set_text_sub"
+            android:textSize="20px" />
+
+        <TextView
+            android:id="@+id/tv_saved"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12px"
+            android:text="已保存"
+            android:textColor="@color/sensor_state_ready"
+            android:textSize="20px"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

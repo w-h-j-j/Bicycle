@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 亮度条轨道：细圆角底槽 + 已填充段（配合 SeekBar maxHeight 控制粗细） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/set_seek_track" />
+            <corners android:radius="3px" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/set_seek_progress" />
+                <corners android:radius="3px" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知面板滑条 thumb：实心紫圆，比设置页亮度条那个略大一点（截图 thumb 明显突出轨道） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/set_switch_on_track" />
+    <size
+        android:width="28px"
+        android:height="28px" />
+</shape>

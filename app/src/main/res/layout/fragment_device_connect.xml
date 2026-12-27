@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 设备连接页（系统设置 → 系统 → 设备连接）：
+         卡一 = 说明段 + 蓝牙开关行（说明与开关同属一件事，放一张卡），卡二 = 手机配对（行尾二维码）+ 蓝牙耳机（行尾箭头）。
+         行样式、开关、箭头、分隔线全部复用设置页那套件；卡片顶部的说明段用 SettingsCardNote。
+         点蓝牙行先弹「切换连接？」确认（见 dialog_settings_confirm），确认后才切开关状态；
+         真正的蓝牙开关、配对码生成、耳机连接属业务。尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="设备连接"
+                    android:src="@drawable/ic_bluetooth"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="设备连接"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 蓝牙：说明 + 开关 ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <TextView
+                        style="@style/SettingsCardNote"
+                        android:text="蓝牙连接可用于手机配对和蓝牙耳机连接。" />
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_bluetooth"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="蓝牙" />
+                        </LinearLayout>
+
+                        <CheckBox
+                            android:id="@+id/sw_bluetooth"
+                            style="@style/SettingsRowSwitch" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 手机配对 / 蓝牙耳机 ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_pair_phone"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="手机配对" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowQr"
+                            android:contentDescription="手机配对二维码" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_bt_earphone"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="蓝牙耳机" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="进入蓝牙耳机" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

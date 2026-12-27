@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 传感器搜索页：进入自动扫描 CSC(0x1816)/HRS(0x180D) 两类传感器。
+     头部图标块 + 扫描状态行（状态文案 / 重新扫描键）+ 结果列表（只展示识别出类型的设备，
+     点行=保存并连接）+ 日志卡（连接过程与原始 HEX，便于核对协议）+ 底部返回栏。
+     尺寸一律 px 写死。 -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/set_page_bg">
+
+    <!-- ===== 头部 ===== -->
+    <LinearLayout
+        android:id="@+id/layout_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="24px"
+        android:paddingTop="35px"
+        android:paddingRight="24px"
+        android:paddingBottom="7px">
+
+        <FrameLayout
+            android:layout_width="74px"
+            android:layout_height="74px"
+            android:background="@drawable/bg_settings_icon_tile">
+
+            <ImageView
+                android:layout_width="42px"
+                android:layout_height="42px"
+                android:layout_gravity="center"
+                android:contentDescription="搜索传感器"
+                android:src="@drawable/ic_search"
+                app:tint="@color/set_icon_tint" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18px"
+            android:layout_weight="1"
+            android:text="搜索传感器"
+            android:textColor="@color/set_text_title"
+            android:textSize="35px"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ===== 扫描状态行 ===== -->
+    <LinearLayout
+        android:id="@+id/layout_scan_state"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/layout_header"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="24px"
+        android:paddingTop="8px"
+        android:paddingRight="24px"
+        android:paddingBottom="8px">
+
+        <TextView
+            android:id="@+id/tv_scan_state"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="准备扫描…"
+            android:textColor="@color/set_text_sub"
+            android:textSize="22px" />
+
+        <ImageView
+            android:id="@+id/btn_rescan"
+            android:layout_width="56px"
+            android:layout_height="56px"
+            android:background="@drawable/bg_sensor_row"
+            android:contentDescription="重新扫描"
+            android:padding="10px"
+            android:src="@drawable/ic_refresh"
+            app:tint="@color/set_icon_tint" />
+    </LinearLayout>
+
+    <!-- ===== 日志卡：固定高度，连接过程 + 原始 HEX ===== -->
+    <LinearLayout
+        android:id="@+id/layout_log"
+        android:layout_width="match_parent"
+        android:layout_height="220px"
+        android:layout_above="@id/layout_bottom_navi"
+        android:layout_marginLeft="24px"
+        android:layout_marginRight="24px"
+        android:layout_marginBottom="12px"
+        android:background="@drawable/bg_settings_card"
+        android:orientation="vertical"
+        android:padding="12px">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="日志"
+            android:textColor="@color/set_text_title"
+            android:textSize="22px"
+            android:textStyle="bold" />
+
+        <ScrollView
+            android:id="@+id/scroll_log"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6px"
+            android:layout_weight="1"
+            android:scrollbars="none">
+
+            <TextView
+                android:id="@+id/tv_log"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/sensor_raw_text"
+                android:textSize="18px" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ===== 扫描结果列表 ===== -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_scan"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/layout_scan_state"
+        android:layout_above="@id/layout_log"
+        android:clipToPadding="false"
+        android:paddingLeft="24px"
+        android:paddingRight="24px"
+        android:paddingBottom="8px"
+        android:scrollbars="none" />
+
+    <!-- 空态：扫描中未发现目标设备 -->
+    <TextView
+        android:id="@+id/tv_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/layout_scan_state"
+        android:layout_above="@id/layout_log"
+        android:gravity="center"
+        android:paddingLeft="40px"
+        android:paddingRight="40px"
+        android:text="未发现传感器\n请确认传感器已唤醒（转动曲柄或佩戴心率带）"
+        android:textColor="@color/set_text_sub"
+        android:textSize="22px" />
+
+    <!-- ===== 底部按钮栏：仅返回 ===== -->
+    <RelativeLayout
+        android:id="@+id/layout_bottom_navi"
+        style="@style/bottom_navi_style"
+        android:layout_alignParentBottom="true">
+
+        <ImageView
+            android:id="@+id/btn_back"
+            style="@style/PageBottomBtn"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="12px"
+            android:contentDescription="返回"
+            android:src="@drawable/ic_back_arrow" />
+    </RelativeLayout>
+</RelativeLayout>

@@ -1,0 +1,427 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 声音页（系统设置 → 系统 → 声音）：总开关 + 13 个提示音选择行。
+         卡一只有「声音」一行，行背景用 bg_settings_row_single（四角都圆），开关沿用设置页 SettingsRowSwitch。
+         卡二每行 = 标题 + 当前音频（默认 · xxx.wav）+ 箭头，结构与设置页行完全一致；
+         当前音频先按截图写死在 XML，接上音频选择后由业务回填。选择音频、试听、下发到固件属业务。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="声音"
+                    android:src="@drawable/ic_sound"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="声音"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 总开关 ===== -->
+                <LinearLayout
+                    android:id="@+id/row_sound_switch"
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_row_single">
+
+                    <LinearLayout style="@style/SettingsRowTexts">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:text="声音" />
+                    </LinearLayout>
+
+                    <CheckBox
+                        android:id="@+id/sw_sound"
+                        style="@style/SettingsRowSwitch" />
+                </LinearLayout>
+
+                <!-- ===== 各场景提示音 ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 按键 -->
+                    <LinearLayout
+                        android:id="@+id/row_key"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="按键" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 2A_Key_Confirm.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择按键提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 返回 -->
+                    <LinearLayout
+                        android:id="@+id/row_back"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="返回" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 2B_Key_Back.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择返回提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 开始骑行 -->
+                    <LinearLayout
+                        android:id="@+id/row_start_ride"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="开始骑行" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 4_Start_Riding.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择开始骑行提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 继续骑行 -->
+                    <LinearLayout
+                        android:id="@+id/row_continue_ride"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="继续骑行" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 4_Start_Riding.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择继续骑行提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 保存记录 -->
+                    <LinearLayout
+                        android:id="@+id/row_save_record"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="保存记录" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 5_Save_Riding.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择保存记录提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 速度提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_speed_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="速度提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择速度提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 踏频提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_cadence_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="踏频提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择踏频提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 心率提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_hr_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="心率提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择心率提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 功率提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_power_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="功率提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择功率提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 补给提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_fuel_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="补给提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择补给提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 转弯提醒 -->
+                    <LinearLayout
+                        android:id="@+id/row_turn_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="转弯提醒" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 3_Notification.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择转弯提醒提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 后后来车 -->
+                    <LinearLayout
+                        android:id="@+id/row_rear_alert"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="后后来车" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 1_Danger_Warning.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择后后来车提示音" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 危险解除 -->
+                    <LinearLayout
+                        android:id="@+id/row_danger_cleared"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="危险解除" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="默认 · 6_Danger_Cleared.wav" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择危险解除提示音" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知面板 · 第 2 页「设备连接」：
+     上排是「蓝牙色块 + 设备连接卡」，蓝牙块与卡片同高（120px）；下面音乐卡通栏。
+     蓝牙块用淡紫底（bg_notify_tile）而非普通卡片底，截图里它是这一屏唯一的高亮入口。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/set_page_bg"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="24px"
+        android:paddingRight="24px"
+        android:paddingBottom="20px">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12px"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/tile_bluetooth"
+                style="@style/NotifyTileCard"
+                android:layout_width="104px"
+                android:background="@drawable/bg_notify_tile">
+
+                <ImageView
+                    android:layout_width="44px"
+                    android:layout_height="44px"
+                    android:contentDescription="蓝牙"
+                    android:src="@drawable/ic_bluetooth"
+                    app:tint="@color/set_switch_on_track" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_device"
+                style="@style/NotifyCard"
+                android:layout_marginStart="20px">
+
+                <ImageView
+                    style="@style/NotifyCardIcon"
+                    android:contentDescription="设备连接"
+                    android:src="@drawable/ic_smartphone"
+                    app:tint="@color/set_icon_tint" />
+
+                <LinearLayout style="@style/NotifyCardTexts">
+
+                    <TextView
+                        style="@style/NotifyCardTitle"
+                        android:text="设备连接" />
+
+                    <TextView
+                        style="@style/NotifyCardSub"
+                        android:text="等待手机连接" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/card_music"
+            style="@style/NotifyCard"
+            android:layout_width="match_parent"
+            android:layout_marginTop="16px">
+
+            <ImageView
+                style="@style/NotifyCardIcon"
+                android:contentDescription="音乐"
+                android:src="@drawable/ic_music_note"
+                app:tint="@color/set_switch_on_track" />
+
+            <LinearLayout style="@style/NotifyCardTexts">
+
+                <TextView
+                    style="@style/NotifyCardTitle"
+                    android:text="音乐" />
+
+                <TextView
+                    style="@style/NotifyCardSub"
+                    android:text="请连接手机" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

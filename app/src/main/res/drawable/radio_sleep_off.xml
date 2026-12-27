@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 休眠选项圆点未选态：透明底 + 灰色描边空心圆，外径与 radio_sleep_on 一致（44px）避免切换时跳动 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size
+                android:width="44px"
+                android:height="44px" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="3px"
+                android:color="@color/set_switch_stroke" />
+        </shape>
+    </item>
+</layer-list>

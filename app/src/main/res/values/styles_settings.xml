@@ -1,0 +1,1286 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- 系统设置页（SettingsFragment）行组件样式：
+         页面按截图分「显示 / 单位 / 传感器 / 系统」四组，每组一张卡片、卡内多行，
+         行结构高度一致（标题 + 当前值 + 右侧箭头或开关），故抽成 style 复用，
+         差异项（行 id、文案、首/中/末行的圆角背景）在布局里就地覆盖。
+         尺寸一律用 px 写死（按 480x800 采集器屏标定），方便整份复制到其他工程。 -->
+
+    <!-- 分组小标题：显示 / 单位 / 传感器 / 系统 -->
+    <style name="SettingsSectionLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">7px</item>
+        <item name="android:layout_marginTop">28px</item>
+        <item name="android:textColor">@color/set_text_section</item>
+        <item name="android:textSize">23px</item>
+    </style>
+
+    <!-- 分组卡片底：淡紫圆角容器，纵向堆叠行与分隔线 -->
+    <style name="SettingsCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 可点行容器：整行可点，背景 selector 提供按下态（圆角由首/末行各自承担） -->
+    <style name="SettingsRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">105px</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingTop">14px</item>
+        <item name="android:paddingRight">19px</item>
+        <item name="android:paddingBottom">14px</item>
+    </style>
+
+    <!-- 行内左侧文案列：占满剩余宽度，把右侧箭头/开关顶到行尾 -->
+    <style name="SettingsRowTexts">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 「标题 + 红点」横向排布用（设备固件升级行提示有新固件） -->
+    <style name="SettingsRowTitleLine">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="SettingsRowTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <!-- 当前值：由 SettingsFragment 按 SharedPreferences 回填 -->
+    <style name="SettingsRowValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">21px</item>
+    </style>
+
+    <!-- 行尾箭头：提示整行可点进入选择 -->
+    <style name="SettingsRowChevron">
+        <item name="android:layout_width">35px</item>
+        <item name="android:layout_height">35px</item>
+        <item name="android:src">@drawable/ic_chevron_right</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 卡内分隔线：左右缩进与行内边距对齐 -->
+    <style name="SettingsDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">2px</item>
+        <item name="android:layout_marginLeft">24px</item>
+        <item name="android:layout_marginRight">24px</item>
+        <item name="android:background">@color/set_divider</item>
+    </style>
+
+    <!-- 标题右侧小红点：标记「有待处理的固件升级」 -->
+    <style name="SettingsRedDot">
+        <item name="android:layout_width">10px</item>
+        <item name="android:layout_height">10px</item>
+        <item name="android:layout_marginStart">7px</item>
+        <item name="android:background">@drawable/bg_settings_dot</item>
+    </style>
+
+    <!-- 行尾开关（自动背光调整 / 时间格式）：用 CheckBox 承载开关两态，
+         胶囊外观走 checkbox_settings 状态图（android:button 置空、图作背景），
+         控件本身不可点不可获焦，切换只走整行点击，避免与行点击重复触发。 -->
+    <style name="SettingsRowSwitch">
+        <item name="android:layout_width">95px</item>
+        <item name="android:layout_height">47px</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/checkbox_settings</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <!-- ==================== 单选列表页通用件（休眠 / 颜色模式 / 三个单位页 / 指南针安装方向）====================
+         选项行、卡片底、分隔线直接复用上面的 SettingsRow / SettingsCard / SettingsDivider，
+         这里只补单选圆点与说明卡片特有的样式，尺寸同样写死 px。 -->
+
+    <!-- 休眠选项圆点：不承载文字，与设置页开关同一套做法 —— button 置空、两态图走 background，
+         控件本身不可点不可获焦，选中由整行点击驱动（文字另见 SleepOptionText）。 -->
+    <style name="SleepOptionRadio">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/radio_sleep</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <!-- 选项文字：选中项变紫加粗，由 FragmentSleep 切（TextView 不带 state_checked，
+         ColorStateList 在这里用不上）。 -->
+    <style name="SleepOptionText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">22px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <!-- 「手动」行副文案：左边缘与选项文字对齐（圆点 44px + 间距 22px） -->
+    <style name="SleepOptionSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">66px</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">21px</item>
+    </style>
+
+    <!-- 说明卡片：带内边距的淡紫容器，装「休眠」标题与三段正文 -->
+    <style name="SleepDescCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingLeft">28px</item>
+        <item name="android:paddingTop">28px</item>
+        <item name="android:paddingRight">28px</item>
+        <item name="android:paddingBottom">28px</item>
+    </style>
+
+    <style name="SleepDescTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 正文行距放宽，与截图的多行排版一致 -->
+    <style name="SleepDescText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- ==================== 海拔校准页（FragmentAltitude）==================== -->
+
+    <!-- 圆环单选（外圈 + 中心点）：比 SleepOptionRadio 小一号，同样走 background -->
+    <style name="AltitudeRadio">
+        <item name="android:layout_width">40px</item>
+        <item name="android:layout_height">40px</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/radio_ring</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <!-- 选项内的说明段：左边缘与标题对齐（圆点 40px + 间距 22px） -->
+    <style name="AltitudeDescText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">62px</item>
+        <item name="android:layout_marginTop">14px</item>
+        <item name="android:lineSpacingExtra">6px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- 选项内的动作按钮：可用/置灰两态由 background 与 textColor 的 ColorStateList 跟随 enabled -->
+    <style name="AltitudeButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">62px</item>
+        <item name="android:layout_marginTop">20px</item>
+        <item name="android:paddingLeft">30px</item>
+        <item name="android:paddingTop">18px</item>
+        <item name="android:paddingRight">30px</item>
+        <item name="android:paddingBottom">18px</item>
+        <item name="android:background">@drawable/bg_settings_button</item>
+        <item name="android:textColor">@color/settings_button_text</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- ==================== 指南针安装方向页（FragmentCompassMount）==================== -->
+
+    <!-- 行尾姿态图标：颜色跟选中态走，由代码 setTint（选中紫、未选深灰） -->
+    <style name="MountIcon">
+        <item name="android:layout_width">46px</item>
+        <item name="android:layout_height">46px</item>
+        <item name="android:layout_marginStart">12px</item>
+    </style>
+
+    <!-- ==================== 设备连接 / 声音 / 选择语言页 ==================== -->
+
+    <!-- 卡片顶部说明段：占满卡宽，与下方行之间靠 SettingsDivider 分隔（设备连接页「蓝牙连接可用于…」） -->
+    <style name="SettingsCardNote">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingTop">26px</item>
+        <item name="android:paddingRight">24px</item>
+        <item name="android:paddingBottom">18px</item>
+        <item name="android:lineSpacingExtra">6px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- 行尾二维码图标：与箭头同尺寸同色，只是不可点（整行才是热区） -->
+    <style name="SettingsRowQr">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:src">@drawable/ic_qr</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 确认弹窗（切换连接？）：标题 / 正文 / 右下文字按钮 -->
+    <style name="SettingsDialogTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">33px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="SettingsDialogBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="SettingsDialogButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_dialog_btn</item>
+        <item name="android:paddingLeft">22px</item>
+        <item name="android:paddingTop">14px</item>
+        <item name="android:paddingRight">22px</item>
+        <item name="android:paddingBottom">14px</item>
+        <item name="android:textColor">@color/set_switch_on_track</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 声音页底部弹窗（SoundPickSheet）====================
+         弹窗不用 AlertDialog，而是 windowIsFloating=false 的普通 Dialog（见下面那个 theme）：
+         窗口铺满整屏，面板靠 layout_gravity=bottom 贴底、宽度自然满屏；
+         遮罩是布局里自己画的一层 set_scrim，不是窗口 dim——这样进出场才能用
+         属性动画（translationY + alpha）完整接管，也能收到面板外区域的点击。
+         （AlertDialog 会在 show() 里的 setupWindow() 用 abc_dialog_min_width_* 重算宽度，
+          把外部设的 MATCH_PARENT 覆盖掉，表现为刚弹出来时不满宽。）
+         圆点直接复用休眠页的 SleepOptionRadio（尺寸两态完全一致），
+         但文字缩进、分隔线缩进按本弹窗截图比页面大一号，所以不复用 SleepOptionText。 -->
+
+    <!-- 弹窗宿主 theme：非浮窗 + 透明窗口底 + 关掉系统 dim（遮罩自己画） -->
+    <style name="SettingsSheetDialog" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:backgroundDimEnabled">false</item>
+    </style>
+
+    <!-- 顶部短横条：按截图保留这个视觉元素，但本弹窗不支持拖动，它只是装饰 -->
+    <style name="SettingsSheetHandle">
+        <item name="android:layout_width">60px</item>
+        <item name="android:layout_height">8px</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:layout_marginTop">18px</item>
+        <item name="android:background">@drawable/bg_settings_sheet_handle</item>
+    </style>
+
+    <!-- 弹窗标题：被点行的场景名（截图「返回」），与行内圆点左对齐。
+         左右缩进由外层内容区统一给（见 dialog_sound_pick 的 LinearLayout padding），这里不再加 -->
+    <style name="SettingsSheetTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 弹窗内选项行：宽度撑满内容区（面板已圆上两角，行不再另加左右内边距），按下态走 bg_settings_sheet_row -->
+    <style name="SettingsSheetRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">105px</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">14px</item>
+        <item name="android:paddingBottom">14px</item>
+        <item name="android:background">@drawable/bg_settings_sheet_row</item>
+    </style>
+
+    <!-- 档位文字：圆点 44px 右缘到文字起点按截图量得 35px（页面里是 22px，弹窗里更疏） -->
+    <style name="SettingsSheetText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">35px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <!-- 「默认」行的文件名副文案：与档位文字左对齐 -->
+    <style name="SettingsSheetSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">35px</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">21px</item>
+    </style>
+
+    <!-- 行内右侧喇叭（试听）：截图是紫色，与选中色同调 -->
+    <style name="SettingsSheetSpeaker">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:src">@drawable/ic_sound</item>
+        <item name="android:tint">@color/set_switch_on_track</item>
+    </style>
+
+    <!-- 「自定义」行尾的展开/收起尖角：颜色与页面箭头一致，图由代码切 -->
+    <style name="SettingsSheetArrow">
+        <item name="android:layout_width">40px</item>
+        <item name="android:layout_height">40px</item>
+        <item name="android:src">@drawable/ic_expand_more</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 弹窗内分隔线：从文字起点画到内容区右缘（内容区已含 24px 左缩进，这里只补圆点+间距）
+         圆点 44px 右缘到文字 35px → 44 + 35 = 79 -->
+    <style name="SettingsSheetDivider">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">2px</item>
+        <item name="android:layout_marginLeft">79px</item>
+        <item name="android:background">@color/set_divider</item>
+    </style>
+
+    <!-- 展开后的说明段：与内容区同宽，左右不再另加缩进 -->
+    <style name="SettingsSheetNote">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:layout_marginBottom">18px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 页面内整宽按钮（软件更新 / 故障诊断 / 恢复出厂共用）====================
+         截图里这类按钮都是「图标 + 文字」水平居中，宽度要么撑满卡片要么与另一按钮等分，
+         所以容器只管底色与内边距，宽度与权重在布局里按场景覆盖。 -->
+
+    <style name="PrimaryButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_button_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">26px</item>
+        <item name="android:paddingBottom">26px</item>
+    </style>
+
+    <style name="PrimaryButtonIcon">
+        <item name="android:layout_width">34px</item>
+        <item name="android:layout_height">34px</item>
+        <item name="android:tint">@color/set_switch_thumb_on</item>
+    </style>
+
+    <style name="PrimaryButtonText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14px</item>
+        <item name="android:textColor">@color/set_switch_thumb_on</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- 危险动作实心按钮（恢复出厂设置）：字号比常规按钮略大，强调后果 -->
+    <style name="DangerButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_button_danger</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">28px</item>
+        <item name="android:paddingBottom">28px</item>
+    </style>
+
+    <style name="DangerButtonIcon">
+        <item name="android:layout_width">36px</item>
+        <item name="android:layout_height">36px</item>
+        <item name="android:tint">@color/set_switch_thumb_on</item>
+    </style>
+
+    <style name="DangerButtonText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14px</item>
+        <item name="android:textColor">@color/set_switch_thumb_on</item>
+        <item name="android:textSize">29px</item>
+    </style>
+
+    <!-- 危险动作描边按钮（清空日志）：与实心按钮同尺寸，只是不填底 -->
+    <style name="OutlineDangerButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_button_danger_outline</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">26px</item>
+        <item name="android:paddingBottom">26px</item>
+    </style>
+
+    <style name="OutlineDangerButtonText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_danger</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 软件更新页（FragmentUpdate）====================
+         卡片一只放当前版本，卡片二是「状态区 + 检查更新按钮」；状态区的图标/标题/说明
+         三件套由代码按检查结果整体换，故单独成 style 而不是复用设置行（设置行是「标题在上值在下」）。 -->
+
+    <style name="UpdateLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">23px</item>
+    </style>
+
+    <style name="UpdateVersion">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="UpdateStateIcon">
+        <item name="android:layout_width">56px</item>
+        <item name="android:layout_height">56px</item>
+        <item name="android:tint">@color/set_icon_tint</item>
+    </style>
+
+    <style name="UpdateStateTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="UpdateStateDesc">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 故障诊断日志页（FragmentDiagLog）====================
+         卡一是「说明文字 + 行尾开关」，开关直接复用 SettingsRowSwitch；
+         卡二是采集状态说明 + 导出/清空两个按钮。 -->
+
+    <style name="DiagSwitchText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="DiagStateIcon">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <style name="DiagStateTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">18px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 卡内正文段：统计行、说明段、路径行同字号，只在布局里改 marginTop -->
+    <style name="DiagBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="DiagButtonRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">30px</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <!-- ==================== 关于页（FragmentAbout）====================
+         顶部是居中的大号图标块 + 应用名，下面三组信息卡沿用 SettingsSectionLabel / SettingsCard，
+         但字号比设置页大一号（截图如此），故另建 AboutRowTitle / AboutRowValue。 -->
+
+    <style name="AboutLogoTile">
+        <item name="android:layout_width">160px</item>
+        <item name="android:layout_height">160px</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:background">@drawable/bg_settings_logo_tile</item>
+    </style>
+
+    <style name="AboutLogoIcon">
+        <item name="android:layout_width">92px</item>
+        <item name="android:layout_height">92px</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:tint">@color/set_icon_tint</item>
+    </style>
+
+    <style name="AboutAppName">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">33px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="AboutRowTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+    </style>
+
+    <style name="AboutRowValue">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">6px</item>
+        <item name="android:lineSpacingExtra">6px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <style name="AboutCopyright">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">34px</item>
+        <item name="android:lineSpacingExtra">6px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- ==================== 恢复出厂设置页（FragmentFactoryReset）====================
+         顶部警示卡 + 一张九行清单卡（每行灰图标 + 文案，不可点，只是列出会清掉什么）
+         + 底部红色实心大按钮。行容器复用 SettingsRow。 -->
+
+    <style name="WarnIcon">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:tint">@color/set_danger</item>
+    </style>
+
+    <style name="WarnText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">18px</item>
+        <item name="android:lineSpacingExtra">8px</item>
+        <item name="android:textColor">@color/set_danger</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- 清单行图标：比设置页头部图标块小，灰色（这些行本身不可点，纯说明） -->
+    <style name="ResetRowIcon">
+        <item name="android:layout_width">46px</item>
+        <item name="android:layout_height">46px</item>
+        <item name="android:tint">@color/set_text_sub</item>
+    </style>
+
+    <style name="ResetRowText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">22px</item>
+        <item name="android:lineSpacingExtra">6px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <!-- ==================== 隐私政策页（FragmentPrivacy）====================
+         顶部一枚「最后更新」胶囊，下面每节一张卡片（小图标块 + 节标题 + 正文/项目符号）。
+         项目符号用「圆点 TextView + 正文 TextView」横排，这样续行能与首行左对齐（截图如此），
+         单靠 TextView 里的 • 字符做不到悬挂缩进。 -->
+
+    <style name="PrivacyChip">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">14px</item>
+        <item name="android:background">@drawable/bg_settings_chip</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingTop">12px</item>
+        <item name="android:paddingRight">28px</item>
+        <item name="android:paddingBottom">12px</item>
+    </style>
+
+    <style name="PrivacyChipIcon">
+        <item name="android:layout_width">28px</item>
+        <item name="android:layout_height">28px</item>
+        <item name="android:tint">@color/set_switch_on_track</item>
+    </style>
+
+    <style name="PrivacyChipText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12px</item>
+        <item name="android:textColor">@color/set_switch_on_track</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <style name="PrivacyCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">12px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingTop">26px</item>
+        <item name="android:paddingRight">24px</item>
+        <item name="android:paddingBottom">28px</item>
+    </style>
+
+    <style name="PrivacyCardHead">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="PrivacyCardTile">
+        <item name="android:layout_width">56px</item>
+        <item name="android:layout_height">56px</item>
+        <item name="android:background">@drawable/bg_settings_icon_tile</item>
+    </style>
+
+    <style name="PrivacyCardTileIcon">
+        <item name="android:layout_width">32px</item>
+        <item name="android:layout_height">32px</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:tint">@color/set_icon_tint</item>
+    </style>
+
+    <style name="PrivacyCardTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">18px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PrivacyBody">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22px</item>
+        <item name="android:lineSpacingExtra">10px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="PrivacyBullet">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">16px</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+
+    <style name="PrivacyBulletDot">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:text">•</item>
+        <item name="android:textColor">@color/set_switch_stroke</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="PrivacyBulletText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">16px</item>
+        <item name="android:lineSpacingExtra">10px</item>
+        <item name="android:textColor">@color/set_text_body</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <style name="PrivacyFooter">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">46px</item>
+        <item name="android:gravity">center</item>
+        <item name="android:lineSpacingExtra">10px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- ==================== 海拔输入弹窗（FragmentAltitude → 「输入海拔」）====================
+         外壳与「切换连接？」同源（bg_settings_dialog 圆角底 + SettingsDialogTitle），
+         差别在中段换成「数值 + 单位 + 横向滑条」，右下两个按钮一个是文字钮、一个是实心紫钮。 -->
+
+    <!-- 滑条上方的当前值：占满剩余宽度靠左，单位被顶到右侧 -->
+    <style name="AltitudeDialogValue">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">32px</item>
+    </style>
+
+    <style name="AltitudeDialogUnit">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">bottom</item>
+        <item name="android:layout_marginStart">10px</item>
+        <item name="android:paddingBottom">4px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- 横向滑条：细轨道 + 实心圆 thumb（颜色见 seekbar_notify_*）。
+         max/progress 由代码给：max=30000 代表 -500.0~2500.0 米，每格 0.1 米 -->
+    <style name="AltitudeDialogSeek">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:maxHeight">6px</item>
+        <item name="android:minHeight">6px</item>
+        <item name="android:paddingStart">6px</item>
+        <item name="android:paddingEnd">6px</item>
+        <item name="android:progressDrawable">@drawable/seekbar_notify_track</item>
+        <item name="android:splitTrack">false</item>
+        <item name="android:thumb">@drawable/seekbar_notify_thumb</item>
+    </style>
+
+    <!-- 确定：实心紫钮（截图靠右），与左侧「取消」文字钮同字号，高度靠上下内边距撑齐 -->
+    <style name="AltitudeDialogConfirm">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">10px</item>
+        <item name="android:background">@drawable/bg_settings_button_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">36px</item>
+        <item name="android:paddingTop">16px</item>
+        <item name="android:paddingRight">36px</item>
+        <item name="android:paddingBottom">16px</item>
+        <item name="android:textColor">@color/set_switch_thumb_on</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 通知面板（FragmentNotify 的三页）====================
+         卡片尺寸按 480x800 截图量出：主卡高 120px、双小卡各 104px、竖条卡 84x256px，
+         页面左右缩进沿用其它设置页的 24px。 -->
+
+    <!-- 主卡片：图标 + 两行文字（WiFi / 设备连接 / 音乐 / 传感器） -->
+    <style name="NotifyCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">120px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingRight">24px</item>
+    </style>
+
+    <style name="NotifyCardIcon">
+        <item name="android:layout_width">40px</item>
+        <item name="android:layout_height">40px</item>
+        <item name="android:tint">@color/set_icon_tint</item>
+    </style>
+
+    <!-- 文字容器：左侧给图标让位，标题与副标题左对齐 -->
+    <style name="NotifyCardTexts">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">22px</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="NotifyCardTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+    </style>
+
+    <style name="NotifyCardSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">4px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- 行尾向右尖角（消息页两张卡）：提示整行可点进详情 -->
+    <style name="NotifyChevron">
+        <item name="android:layout_width">34px</item>
+        <item name="android:layout_height">34px</item>
+        <item name="android:layout_marginStart">10px</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 图标卡（双小卡 / 活动模式 / 路线）：图标在上文字在下，宽度在布局里给（四张卡宽窄不一） -->
+    <style name="NotifyTileCard">
+        <item name="android:layout_height">120px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 竖条卡：84px 宽、256px 高，里面一根旋转 270° 的 SeekBar + 底部图标 -->
+    <style name="NotifySliderCard">
+        <item name="android:layout_width">84px</item>
+        <item name="android:layout_height">256px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">18px</item>
+        <item name="android:paddingBottom">16px</item>
+    </style>
+
+    <!-- 竖条底部的「自动亮度」徽标：截图是紫色多角底 + 白 A，这里用圆角方块近似 -->
+    <style name="NotifyBadgeAuto">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:background">@drawable/bg_notify_badge</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/set_switch_thumb_on</item>
+        <item name="android:textSize">24px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 页码圆点：选中项是短横条，未选中是小圆点（截图即如此） -->
+    <style name="NotifyDot">
+        <item name="android:layout_width">9px</item>
+        <item name="android:layout_height">9px</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:layout_marginLeft">6px</item>
+        <item name="android:layout_marginRight">6px</item>
+        <item name="android:background">@drawable/bg_notify_dot</item>
+    </style>
+
+    <style name="NotifyDotActive" parent="NotifyDot">
+        <item name="android:layout_width">14px</item>
+        <item name="android:background">@drawable/bg_notify_dot_active</item>
+    </style>
+
+    <!-- ==================== 我的资料 / 我的自行车 / 添加自行车 ====================
+         页面头部、分组小标题、卡片、行、分隔线全部复用上面的 Settings* 系列；
+         这里只补三个页面特有的件（带图标的资料行、自行车卡、底部操作栏、弹窗内的步进/输入/单选列表）。 -->
+
+    <!-- 资料行左侧图标（我的自行车/心率区间/功率区间）：与设置页头部图标同色，比行文字略小 -->
+    <style name="ProfileRowIcon">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:layout_marginEnd">6px</item>
+        <item name="android:tint">@color/set_icon_tint</item>
+    </style>
+
+    <!-- 自行车卡片：整卡可点选中，纵向排（名称 + 轮径 + 曲柄），选中态换 bg_bike_card_selected（代码切 background） -->
+    <style name="BikeCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">20px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">24px</item>
+        <item name="android:paddingTop">26px</item>
+        <item name="android:paddingRight">18px</item>
+        <item name="android:paddingBottom">26px</item>
+    </style>
+
+    <!-- 卡片左侧单选环：44px 青绿圆环，本身不可点，选中由整卡点击驱动（同 AltitudeRadio 的做法） -->
+    <style name="BikeRadio">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:layout_marginTop">4px</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/radio_bike</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <style name="BikeCardTexts">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">20px</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="BikeName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">32px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 轮径 / 曲柄两行参数：副文案灰，行距放宽 -->
+    <style name="BikeSpec">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">25px</item>
+    </style>
+
+    <!-- 卡片右上角「更多」⋮：注册监听后自身可点，事件不冒泡到整卡（点它只弹面板、不误选中） -->
+    <style name="BikeMore">
+        <item name="android:layout_width">52px</item>
+        <item name="android:layout_height">52px</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:padding">8px</item>
+        <item name="android:background">@drawable/bg_settings_dialog_btn</item>
+        <item name="android:src">@drawable/ic_more_vert</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 页面底部操作栏（自行车页 ← / ＋，添加页 ← / ✓）：浅灰条，两端对齐 -->
+    <style name="PageBottomBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@color/set_card_bg</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">30px</item>
+        <item name="android:paddingTop">22px</item>
+        <item name="android:paddingRight">30px</item>
+        <item name="android:paddingBottom">22px</item>
+    </style>
+
+    <!-- 底部栏图标按钮：56px，按下有底色反馈 -->
+    <style name="PageBottomBtn">
+        <item name="android:layout_width">72px</item>
+        <item name="android:layout_height">72px</item>
+        <item name="android:padding">8px</item>
+        <item name="android:background">@drawable/bg_settings_dialog_btn</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- ==================== 出生年月弹窗（步进器）==================== -->
+
+    <!-- 「年份 / 月份」小标签：居中灰字 -->
+    <style name="StepperLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/set_text_section</item>
+        <item name="android:textSize">25px</item>
+    </style>
+
+    <!-- ⊖ / ⊕ 圆形按钮：64px 图标，深色描边（图本身即描边圆），按下有反馈 -->
+    <style name="StepperBtn">
+        <item name="android:layout_width">80px</item>
+        <item name="android:layout_height">80px</item>
+        <item name="android:padding">8px</item>
+        <item name="android:background">@drawable/bg_settings_dialog_btn</item>
+        <item name="android:tint">@color/set_text_title</item>
+    </style>
+
+    <!-- 中间数值：固定宽度让两侧圆圈位置不随位数抖动 -->
+    <style name="StepperValue">
+        <item name="android:layout_width">170px</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">44px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- ==================== 身高 / 体重弹窗（数值输入框）==================== -->
+
+    <!-- 描边输入框：白底灰框，数字居中，大字号 -->
+    <style name="NumberBox">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_number_box</item>
+        <item name="android:gravity">center</item>
+        <item name="android:inputType">numberDecimal</item>
+        <item name="android:paddingTop">22px</item>
+        <item name="android:paddingBottom">22px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">40px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="NumberUnit">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_vertical</item>
+        <item name="android:layout_marginStart">18px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+    </style>
+
+    <!-- ==================== 轮径 / 曲柄长度弹窗（可滚动单选列表）==================== -->
+
+    <!-- 标题右下的「轮胎周长」小字：与列表副文案对齐 -->
+    <style name="PickListHeaderSub">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">end</item>
+        <item name="android:layout_marginTop">6px</item>
+        <item name="android:textColor">@color/set_text_section</item>
+        <item name="android:textSize">24px</item>
+    </style>
+
+    <!-- 列表行：圆环 + （规格名 / 周长）两行，整行可点 -->
+    <style name="PickRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_dialog_btn</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingTop">16px</item>
+        <item name="android:paddingBottom">16px</item>
+    </style>
+
+    <style name="PickRadio">
+        <item name="android:layout_width">44px</item>
+        <item name="android:layout_height">44px</item>
+        <item name="android:button">@null</item>
+        <item name="android:background">@drawable/radio_ring</item>
+        <item name="android:clickable">false</item>
+        <item name="android:focusable">false</item>
+    </style>
+
+    <style name="PickTexts">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">22px</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <!-- 规格名：选中项由代码加粗（TextView 无 state_checked，ColorStateList 用不上） -->
+    <style name="PickTitle">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+    </style>
+
+    <style name="PickValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">23px</item>
+    </style>
+
+    <!-- ==================== 弹窗右下按钮（取消 / 确定）====================
+         取消复用 SettingsDialogButton（透明文字钮），确定用浅底胶囊（非海拔那种实心紫）。 -->
+
+    <style name="DialogConfirm">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">14px</item>
+        <item name="android:background">@drawable/bg_dialog_pill</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">40px</item>
+        <item name="android:paddingTop">16px</item>
+        <item name="android:paddingRight">40px</item>
+        <item name="android:paddingBottom">16px</item>
+        <item name="android:textColor">@color/set_switch_on_track</item>
+        <item name="android:textSize">27px</item>
+    </style>
+
+    <!-- ==================== 心率区间页 ==================== -->
+    <!-- 区间类型可选行：整行可点，右侧✓由代码按选中显隐；标题选中时紫加粗（代码切 textColor） -->
+    <style name="HrTypeRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_settings_row_mid</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">105px</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">28px</item>
+        <item name="android:paddingRight">28px</item>
+    </style>
+
+    <style name="HrTypeText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <style name="HrTypeCheck">
+        <item name="android:layout_width">34px</item>
+        <item name="android:layout_height">34px</item>
+        <item name="android:src">@drawable/ic_check</item>
+        <item name="android:tint">@color/hr_accent</item>
+        <item name="android:visibility">gone</item>
+    </style>
+
+    <!-- 区间行：色块 + （名称 + 百分比） + 范围值 + 右箭头 -->
+    <style name="HrZoneRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">110px</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingLeft">28px</item>
+        <item name="android:paddingRight">28px</item>
+    </style>
+
+    <style name="HrZoneSquare">
+        <item name="android:layout_width">22px</item>
+        <item name="android:layout_height">22px</item>
+        <item name="android:layout_marginEnd">18px</item>
+        <item name="android:background">@drawable/bg_hr_zone_square</item>
+    </style>
+
+    <style name="HrZoneTexts">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+    </style>
+
+    <style name="HrZoneName">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <style name="HrZonePct">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2px</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">21px</item>
+    </style>
+
+    <!-- 区间范围值（如 96−114）：加粗深色，位于右箭头左侧 -->
+    <style name="HrZoneRange">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">10px</item>
+        <item name="android:textColor">@color/set_text_title</item>
+        <item name="android:textSize">30px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- 恢复默认数据：卡片底 + 居中红字 -->
+    <style name="HrResetBtn">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">24px</item>
+        <item name="android:background">@drawable/bg_settings_card</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">96px</item>
+        <item name="android:textColor">@color/set_danger</item>
+        <item name="android:textSize">28px</item>
+    </style>
+
+    <!-- Zn 上限弹窗：实时换算预览「= X bpm」（紫加粗）与基准信息行（次要灰） -->
+    <style name="HrPreviewBpm">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">26px</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/hr_accent</item>
+        <item name="android:textSize">34px</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="HrPreviewBase">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8px</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/set_text_sub</item>
+        <item name="android:textSize">22px</item>
+    </style>
+
+    <!-- ==================== 底部按钮栏（各 Fragment 页面通用）==================== -->
+
+    <!-- 底部按钮栏：贴在 RelativeLayout 根布局底部，盖在 ScrollView 之上；
+         滚动内容底部放一个与栏同高的占位 View，保证末尾内容能滚出来不被遮住 -->
+    <style name="bottom_navi_style">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/DIMEN_88PX</item>
+        <item name="android:background">@drawable/bg_bottom_navi</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <!-- 按钮栏内按钮公共样式：无边框纯图标底，尺寸/位置由布局就地覆盖。
+         用 Button 而非 ImageButton：inset* 抹掉框架默认前景 inset，
+         否则布局里写死 88px 时背景 selector 会比按钮小一圈，按下态对不齐 -->
+    <style name="bottom_button_style">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <!-- 按钮栏「返回」键：纯图标 Button（drawableTop 放图标 + 按下态圆角底），
+         图标用 Button 自带的 compound drawable 承载，不用 ImageButton 的 src -->
+    <style name="bottom_button_style.back">
+        <item name="android:background">@drawable/btn_back_selector</item>
+        <item name="android:drawableTop">@drawable/ic_menu2_back</item>
+        <item name="android:drawableTint">@color/set_icon_tint</item>
+        <item name="android:gravity">center</item>
+        <item name="android:padding">22px</item>
+    </style>
+
+</resources>

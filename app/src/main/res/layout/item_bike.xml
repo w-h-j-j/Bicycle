@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自行车列表单项（FragmentBike 按数据 inflate 追加到 ll_bike_list）：
+     青绿单选环 + （车名 / 轮径 / 曲柄）+ 右上「更多」⋮。
+     整卡可点=选中该车（background 由代码在 bg_settings_card 与 bg_bike_card_selected 间切）；
+     ⋮ 自身可点=弹底部动作面板，事件不冒泡到整卡。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/card_bike"
+    style="@style/BikeCard">
+
+    <RadioButton
+        android:id="@+id/rb_bike"
+        style="@style/BikeRadio" />
+
+    <LinearLayout style="@style/BikeCardTexts">
+
+        <TextView
+            android:id="@+id/tv_bike_name"
+            style="@style/BikeName"
+            android:text="gg" />
+
+        <TextView
+            android:id="@+id/tv_bike_wheel"
+            style="@style/BikeSpec"
+            android:text="轮径：700c × 25" />
+
+        <TextView
+            android:id="@+id/tv_bike_crank"
+            style="@style/BikeSpec"
+            android:text="曲柄长度：170.0 mm" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/btn_bike_more"
+        style="@style/BikeMore"
+        android:contentDescription="更多操作" />
+</LinearLayout>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知面板滑条轨道：淡紫底槽 + 实心紫已填充段。
+     与设置页亮度条（seekbar_settings_track）结构相同，只是配色更饱和 —— 截图这两条竖条是主紫，
+     亮度条那套灰紫放在小卡上几乎看不出进度，故另起一份而不是改老资源。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/notify_seek_track" />
+            <corners android:radius="3px" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="@color/set_switch_on_track" />
+                <corners android:radius="3px" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>

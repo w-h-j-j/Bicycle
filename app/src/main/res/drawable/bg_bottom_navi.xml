@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部按钮栏背景：与页面同底的近白淡紫叠 80% 透明度（CC），
+     滚动内容从栏下方穿过时能隐约透出，形成悬浮层次；
+     顶部另叠一条不透明细分隔线，标出栏与正文的分界。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 底色：近白淡紫 F7F3FA 加 CC（80%）透明度 -->
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="#CCF7F3FA" />
+        </shape>
+    </item>
+    <!-- 顶部分隔线：rect 描边只留顶沿可见（负 top inset 把线对齐容器顶，
+         bottom inset 让其余三边移出容器），滚动内容穿过栏时能分出层次 -->
+    <item android:top="-2px" android:bottom="88px">
+        <shape android:shape="rectangle">
+            <stroke android:width="2px" android:color="#FFE6E0EC" />
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+</layer-list>

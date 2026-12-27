@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 身高/体重弹窗的数值输入框底：白底 + 灰描边 + 中圆角（截图是一个描边方框，数字居中） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/number_box_bg" />
+    <stroke
+        android:width="2px"
+        android:color="@color/number_box_stroke" />
+    <corners android:radius="16px" />
+</shape>

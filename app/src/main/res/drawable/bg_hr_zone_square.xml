@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 心率区间行首的色块底：圆角矩形，纯色由代码 setBackgroundTintList 按区间索引刷上（6 色）。
+     这里给白色占位，实际颜色运行时覆盖。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/white" />
+    <corners android:radius="5px" />
+</shape>

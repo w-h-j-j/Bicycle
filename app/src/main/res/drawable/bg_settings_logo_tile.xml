@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 关于页顶部应用图标底：与头部图标块同色，但块体大得多（160px），圆角按截图放大 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_tile_bg" />
+    <corners android:radius="40px" />
+</shape>

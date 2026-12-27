@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 危险动作描边按钮底（清空日志）：平时只有一圈红边，按下填一层淡红 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="28px" />
+            <solid android:color="#1AE53935" />
+            <stroke android:width="2px" android:color="@color/set_danger" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28px" />
+            <solid android:color="#00000000" />
+            <stroke android:width="2px" android:color="@color/set_danger" />
+        </shape>
+    </item>
+</selector>

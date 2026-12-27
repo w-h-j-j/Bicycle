@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 菜单 2：两列网格 + 底部按钮栏（bottom_navi_style），原「返回 / 保存」按钮并入新栏。
+         根布局为 RelativeLayout，网格铺到屏底，按钮栏盖在其上。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/menu2_page_bg">
+
+        <!-- 两列网格。左右 padding 取 9px 而不是 21px：ItemDecoration 每项还会再让 12px，
+             9+12=21 正好是设计稿的外边距，列间距 12+12=24。
+             clipToPadding=false 让列表滚动时能穿过顶部与底部半透明栏（设计稿第 2 张就是这种压栏效果）。 -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_menu2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingStart="9px"
+            android:paddingTop="69px"
+            android:paddingEnd="9px"
+            android:paddingBottom="@dimen/DIMEN_88PX"
+            android:scrollbars="none" />
+
+        <!-- 底部按钮栏：压在网格之上，原返回/保存按钮左右分布 -->
+        <RelativeLayout
+            android:id="@+id/layout_menu2_bar"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true"
+            android:background="@color/menu2_bar"
+            android:clickable="true"
+            android:focusable="false">
+
+            <ImageView
+                android:id="@+id/iv_menu2_back"
+                android:layout_width="44px"
+                android:layout_height="44px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="74px"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_menu2_back"
+                app:tint="@color/menu2_bar_icon" />
+
+            <!-- 拖动模式下才出现：点击保存当前顺序 -->
+            <ImageView
+                android:id="@+id/iv_menu2_check"
+                android:layout_width="44px"
+                android:layout_height="44px"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="70px"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_menu2_check"
+                android:visibility="gone"
+                app:tint="@color/menu2_bar_icon" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

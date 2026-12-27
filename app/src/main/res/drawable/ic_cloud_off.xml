@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 检查失败态：描边云朵 + 一道斜杠（= 连不上服务器）。
+     云用描边近似而非 Material 实心版，斜杠单独一条，颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M7.2,17.6h8.4a3.4,3.4 0 0 0 0.55,-6.76 4.9,4.9 0 0 0 -9.05,-1.28A3.4,3.4 0 0 0 7.2,17.6Z" />
+    <path
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M4.2,3.6L19.8,19.8" />
+</vector>

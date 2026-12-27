@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 危险动作实心按钮底（恢复出厂设置）：红底白字，按下更深 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="28px" />
+            <solid android:color="@color/set_danger_press" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <corners android:radius="28px" />
+            <solid android:color="@color/set_danger" />
+        </shape>
+    </item>
+</selector>

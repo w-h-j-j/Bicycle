@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 系统设置页头部图标底：淡紫圆角方块（截图为圆角方形，非圆形） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_tile_bg" />
+    <corners android:radius="21px" />
+</shape>

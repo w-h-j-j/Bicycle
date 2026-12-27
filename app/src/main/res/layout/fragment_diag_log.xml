@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 故障诊断日志页（系统设置 → 系统 → 故障诊断日志）：采集开关卡 + 采集状态卡。
+         状态卡的图标/标题随开关切换（关闭 → ⓘ「已关闭采集」，开启 → ✓「正在采集」），
+         文件数、容量、路径三行由业务回填，这里放截图里的占位数值。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="故障诊断日志"
+                    android:src="@drawable/ic_bug_report"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="故障诊断日志"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 采集开关 ===== -->
+                <LinearLayout
+                    android:id="@+id/row_diag_switch"
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_row_single">
+
+                    <TextView
+                        style="@style/DiagSwitchText"
+                        android:text="开启后自动记录定位、传感器及崩溃、无响应故障线索，重启后继续。默认开启。" />
+
+                    <CheckBox
+                        android:id="@+id/sw_diag"
+                        style="@style/SettingsRowSwitch" />
+                </LinearLayout>
+
+                <!-- ===== 采集状态与日志目录 ===== -->
+                <LinearLayout
+                    style="@style/SettingsCard"
+                    android:paddingLeft="24px"
+                    android:paddingTop="30px"
+                    android:paddingRight="24px"
+                    android:paddingBottom="30px">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_diag_state_icon"
+                            style="@style/DiagStateIcon"
+                            android:contentDescription="采集状态"
+                            android:src="@drawable/ic_info_outline" />
+
+                        <TextView
+                            android:id="@+id/tv_diag_state"
+                            style="@style/DiagStateTitle"
+                            android:text="已关闭采集" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_diag_stat"
+                        style="@style/DiagBody"
+                        android:text="10 个文件 · 0.6 MB" />
+
+                    <TextView
+                        style="@style/DiagBody"
+                        android:layout_marginTop="14px"
+                        android:text="循环保存日志与故障快照，总容量上限 50MB。" />
+
+                    <TextView
+                        android:id="@+id/tv_diag_path"
+                        style="@style/DiagBody"
+                        android:layout_marginTop="14px"
+                        android:text="/sdcard/logs" />
+
+                    <TextView
+                        style="@style/DiagBody"
+                        android:layout_marginTop="14px"
+                        android:text="日志保存在本机，可通过电脑复制，不自动上传；系统日志可能含设备或通知信息。" />
+
+                    <LinearLayout style="@style/DiagButtonRow">
+
+                        <LinearLayout
+                            android:id="@+id/btn_export_log"
+                            style="@style/PrimaryButton"
+                            android:layout_width="0dp"
+                            android:layout_weight="1">
+
+                            <ImageView
+                                style="@style/PrimaryButtonIcon"
+                                android:contentDescription="导出日志"
+                                android:src="@drawable/ic_download" />
+
+                            <TextView
+                                style="@style/PrimaryButtonText"
+                                android:text="导出日志" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/btn_clear_log"
+                            style="@style/OutlineDangerButton"
+                            android:layout_width="0dp"
+                            android:layout_marginStart="20px"
+                            android:layout_weight="1">
+
+                            <TextView
+                                style="@style/OutlineDangerButtonText"
+                                android:text="清空日志" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

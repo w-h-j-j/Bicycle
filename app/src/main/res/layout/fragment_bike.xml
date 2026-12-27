@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 我的自行车页（我的资料 → 自行车参数）：
+         头部图标块 + 可滚动的车辆卡片列表（代码按数据 inflate item_bike 追加到 ll_bike_list）+ 底部操作栏（← 返回 / ＋ 添加）。
+         选中的车卡片带青绿描边与实心环，其余为默认卡；点卡片选中、点 ⋮ 弹编辑/删除面板。
+         车辆数据读写属业务，这里只做界面与点击初始化。尺寸一律 px 写死。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部 ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="我的自行车"
+                    android:src="@drawable/ic_bike"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="我的自行车"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/ll_bike_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingTop="12px"
+                android:paddingBottom="24px">
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末尾卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：原「← 返回 / ＋ 添加」并入 bottom_navi_style，返回键居左、操作键居右 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <ImageView
+                android:id="@+id/btn_bike_back"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="返回"
+                android:src="@drawable/ic_back_arrow" />
+
+            <ImageView
+                android:id="@+id/btn_bike_add"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="添加自行车"
+                android:src="@drawable/ic_add" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

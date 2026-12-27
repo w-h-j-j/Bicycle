@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 距离和速度页（系统设置 → 单位 → 距离和速度）：公制 / 英制 二选一 + 单位说明卡片。
+         结构与颜色模式页完全同构，圆点、说明卡片、行容器全部复用现有资源，本页只多一个头部图标。
+         「当前设置」一行随选中项刷新（界面联动），真正落库与全局单位切换属业务。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="距离和速度"
+                    android:src="@drawable/ic_speed"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="距离和速度"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ==================== 单位单选 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="选择单位" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 公制 -->
+                    <LinearLayout
+                        android:id="@+id/opt_metric"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_metric"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_metric_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="公制" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="千米 (km) · 千米/时 (km/h)" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 英制 -->
+                    <LinearLayout
+                        android:id="@+id/opt_imperial"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_imperial"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_imperial_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="英制" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="英里 (mi) · 英里/时 (mph)" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 单位说明 ==================== -->
+                <LinearLayout style="@style/SleepDescCard">
+
+                    <TextView
+                        style="@style/SleepDescTitle"
+                        android:text="单位说明" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="· 公制：国际通用单位制\n    距离：米 (m) / 千米 (km)\n    速度：千米/时 (km/h)" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="· 英制：英美常用单位制\n    距离：英尺 (ft) / 英里 (mi)\n    速度：英里/时 (mph)" />
+
+                    <TextView
+                        android:id="@+id/tv_unit_value"
+                        style="@style/SleepDescText"
+                        android:text="· 当前设置：公制 (km / km/h)" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

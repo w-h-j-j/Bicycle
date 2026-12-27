@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 应用分组卡片内的一行：启动器图标 + 应用名 + 行尾分隔线（末行由代码隐藏）。
+     整行可点（启动应用）、可长按（弹出操作面板），按下反馈走 ?attr/selectableItemBackground。
+     本布局由 FragmentMyApp 在绑定组卡片时逐个 inflate 后 addView，不做独立 ViewHolder。
+     尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:attr/selectableItemBackground"
+    android:clickable="true"
+    android:focusable="true"
+    android:gravity="center_vertical"
+    android:minHeight="104px"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="20px"
+        android:paddingTop="14px"
+        android:paddingRight="20px"
+        android:paddingBottom="14px">
+
+        <ImageView
+            android:id="@+id/iv_app_icon"
+            android:layout_width="76px"
+            android:layout_height="76px"
+            android:contentDescription="应用图标"
+            android:scaleType="fitCenter" />
+
+        <TextView
+            android:id="@+id/tv_app_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18px"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="Chrome"
+            android:textColor="@color/set_text_title"
+            android:textSize="32px" />
+    </LinearLayout>
+
+    <!-- 组内分隔线：截图中通栏不留缩进（顶到卡片左右内缘），末行隐藏 -->
+    <View
+        android:id="@+id/row_divider"
+        android:layout_width="match_parent"
+        android:layout_height="2px"
+        android:background="@color/set_divider" />
+</LinearLayout>

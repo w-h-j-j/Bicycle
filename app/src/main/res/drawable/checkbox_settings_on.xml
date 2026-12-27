@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开关开启态：紫色胶囊轨道 + 白色滑块贴右。
+     控件固定 95x47px，滑块直径 35px（四周各留 6px），故右 inset 6px、左 inset 54px。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/set_switch_on_track" />
+            <corners android:radius="23px" />
+        </shape>
+    </item>
+    <item
+        android:bottom="6px"
+        android:left="54px"
+        android:right="6px"
+        android:top="6px">
+        <shape android:shape="oval">
+            <solid android:color="@color/set_switch_thumb_on" />
+        </shape>
+    </item>
+</layer-list>

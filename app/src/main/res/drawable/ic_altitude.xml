@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 海拔校准页头部：山峰（左小右大两个实心三角），实际颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M2.5,19.5 L8,10.5 L12.2,17.2 L15.2,12.2 L21.5,19.5 Z" />
+</vector>

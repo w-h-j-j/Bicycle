@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 安装姿态：倒置（中心对称的双旋转箭头），实际颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M6.2,10.2 A6.6,6.6 0 0,1 17,7.4"
+        android:strokeColor="#FF212121"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M18.4,3.4 L18.1,9 L12.9,7.2 Z" />
+    <path
+        android:pathData="M17.8,13.8 A6.6,6.6 0 0,1 7,16.6"
+        android:strokeColor="#FF212121"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M5.6,20.6 L5.9,15 L11.1,16.8 Z" />
+</vector>

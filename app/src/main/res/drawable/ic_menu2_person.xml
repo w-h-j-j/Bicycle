@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 菜单2「我的资料」：量设计稿得到的两条线 —— 头部一圈空心环 + 肩胸一个「平底拱」闭合轮廓。
+     设计稿这里比工程原有的 ic_person（实心人形）细一档但比线稿粗，实测墨迹 4.4..19.6 / 4.8..20.4，
+     所以头环取 r=3.2 + 2.3 描边（外沿 4.35），肩胸用 Z 闭合出平底，拐角 round join 才不露尖。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.3"
+        android:pathData="M12,8.4m-3.2,0a3.2,3.2 0 1,0 6.4,0a3.2,3.2 0 1,0 -6.4,0" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M5.5,19.9V18.7C5.5,15.5 8.4,14 12,14C15.6,14 18.5,15.5 18.5,18.7V19.9Z" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 选中的自行车卡片底：与 bg_settings_card 同底色同圆角，额外加一圈青绿描边表达「当前车辆」 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_card_bg" />
+    <stroke
+        android:width="3px"
+        android:color="@color/bike_selected" />
+    <corners android:radius="28px" />
+</shape>

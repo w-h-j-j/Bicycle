@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 关于页应用图标 / 自定义活动模式项：骑行者（描边车轮车架 + 实心头部），实际颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.8,17.2 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0ZM17.2,17.2 m-3.4,0 a3.4,3.4 0 1,0 6.8,0 a3.4,3.4 0 1,0 -6.8,0Z" />
+    <path
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6.8,17.2L11,10.6h4.6l1.6,6.6M11,10.6l2,6.6M13.6,10.6h3.4M14.6,7.4h2.6M15.9,7.1L13.4,10.6" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M16.4,4.9 m-1.5,0 a1.5,1.5 0 1,0 3,0 a1.5,1.5 0 1,0 -3,0Z" />
+</vector>

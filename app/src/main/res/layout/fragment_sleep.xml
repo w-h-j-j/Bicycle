@@ -1,0 +1,229 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 休眠页（系统设置 → 休眠，按截图还原外观）：
+         头部 = 淡紫圆角图标块 + 「休眠」标题，固定在顶部不参与滚动，与设置页同一套规格；
+         正文 = 上半张「闲置自动关机时间」单选卡片，下半张「休眠」规则说明卡片。
+         选项行 = 圆点（RadioButton 不承载文字，两态图走 background，避开 AppCompat 的 buttonTint 着色）
+         + 文字（TextView），选中项文字变紫加粗由 FragmentSleep 切换；
+         圆点本身不可点，选中只走整行点击，避免与行点击重复触发。
+         尺寸一律用 px 写死（按 480x800 采集器屏标定），便于整份复制到其他工程。
+         顶部状态栏不做；底部为按钮栏（bottom_navi_style），返回走栏内 btn_back（与物理返回同路 MainActivity.onBackPressed()）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="休眠"
+                    android:src="@drawable/ic_sleep"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="休眠"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ==================== 关机时间选项 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="选择闲置自动关机时间" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 选项 1：1 分钟 -->
+                    <LinearLayout
+                        android:id="@+id/opt_1min"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <RadioButton
+                            android:id="@+id/rb_1min"
+                            style="@style/SleepOptionRadio" />
+
+                        <TextView
+                            android:id="@+id/tv_1min"
+                            style="@style/SleepOptionText"
+                            android:text="1 分钟" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 选项 2：5 分钟 -->
+                    <LinearLayout
+                        android:id="@+id/opt_5min"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <RadioButton
+                            android:id="@+id/rb_5min"
+                            style="@style/SleepOptionRadio" />
+
+                        <TextView
+                            android:id="@+id/tv_5min"
+                            style="@style/SleepOptionText"
+                            android:text="5 分钟" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 选项 3：10 分钟 -->
+                    <LinearLayout
+                        android:id="@+id/opt_10min"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <RadioButton
+                            android:id="@+id/rb_10min"
+                            style="@style/SleepOptionRadio" />
+
+                        <TextView
+                            android:id="@+id/tv_10min"
+                            style="@style/SleepOptionText"
+                            android:text="10 分钟" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 选项 4：15 分钟 -->
+                    <LinearLayout
+                        android:id="@+id/opt_15min"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <RadioButton
+                            android:id="@+id/rb_15min"
+                            style="@style/SleepOptionRadio" />
+
+                        <TextView
+                            android:id="@+id/tv_15min"
+                            style="@style/SleepOptionText"
+                            android:text="15 分钟" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 选项 5：手动（唯一带副文案的选项，选中即不自动关机） -->
+                    <LinearLayout
+                        android:id="@+id/opt_manual"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_manual"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_manual"
+                                    style="@style/SleepOptionText"
+                                    android:text="手动" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="不自动关机，请手动关机" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 休眠规则说明（静态文案） ==================== -->
+                <LinearLayout style="@style/SleepDescCard">
+
+                    <TextView
+                        style="@style/SleepDescTitle"
+                        android:text="休眠" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="未开始骑行记录且无按键或触屏操作时，达到所选时间后会显示 15 秒关机倒计时，无操作则关机。按任意键或触屏可取消并重新计时。" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="骑行记录中（包括暂停）、充电、地图下载或解压、数据同步期间不会自动关机。蓝牙仅保持连接不影响自动关机。默认 10 分钟。" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="软件升级包下载、校验或安装期间不会自动关机。" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

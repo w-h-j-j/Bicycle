@@ -32,7 +32,10 @@ public class IosSwitchView extends View {
     private Paint mTrackPaint;
     private Paint mThumbPaint;
     private Paint mThumbShadowPaint;
+    /** 轨道描边画笔：默认不描边（保持原 iOS 实心观感），需要 Material 轮廓线时由外部开启 */
+    private Paint mTrackStrokePaint;
     private RectF mTrackRect;
+    private RectF mTrackStrokeRect;
 
     private int mViewWidth;
     private int mViewHeight;
@@ -52,6 +55,10 @@ public class IosSwitchView extends View {
     private boolean mIsAnimRunning;
     /** 动画进度 0~1 */
     private float mAnimProgress;
+    /** 轨道描边宽度（px），0 表示不描边 */
+    private float mTrackStrokeWidth;
+    /** 滑块额外内缩量（px）：值越大滑块相对轨道越小，用于还原小一号滑块的样式 */
+    private float mThumbInset;
 
     public interface OnCheckedChangeListener {
         void onCheckedChanged(IosSwitchView view, boolean isChecked);
@@ -76,7 +83,10 @@ public class IosSwitchView extends View {
         mTrackPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mThumbPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mThumbShadowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mTrackStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mTrackStrokePaint.setStyle(Paint.Style.STROKE);
         mTrackRect = new RectF();
+        mTrackStrokeRect = new RectF();
         mThumbShadowPaint.setColor(0x33000000);
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 
@@ -93,6 +103,26 @@ public class IosSwitchView extends View {
         this.COLOR_ON = onColor;
         this.COLOR_OFF = offColor;
         this.thumbColor = thumbColor;
+        invalidate();
+    }
+
+    /**
+     * 轨道描边：传 0 或透明色即关闭（默认关闭，不影响已接入页面）。
+     *
+     * @param color    描边颜色
+     * @param widthDp  描边宽度（dp）
+     */
+    public void setTrackStroke(int color, float widthDp) {
+        float density = getResources().getDisplayMetrics().density;
+        mTrackStrokeWidth = color == 0 ? 0f : widthDp * density;
+        mTrackStrokePaint.setColor(color);
+        invalidate();
+    }
+
+    /** 滑块额外内缩（dp）：让滑块比轨道矮一截，贴近 Material 开关观感 */
+    public void setThumbInset(float insetDp) {
+        mThumbInset = insetDp * getResources().getDisplayMetrics().density;
+        requestLayout();
         invalidate();
     }
 
@@ -192,7 +222,8 @@ public class IosSwitchView extends View {
         mViewWidth = newW;
         mViewHeight = newH;
 
-        mThumbRadius = mViewHeight / 2f - 4f;
+        mThumbRadius = mViewHeight / 2f - 4f - mThumbInset;
+        if (mThumbRadius < 0) mThumbRadius = 0;
         mMaxThumbOffset = mViewWidth - getPaddingLeft() - getPaddingRight() - mThumbRadius * 2;
         if (mMaxThumbOffset < 0) mMaxThumbOffset = 0;
 
@@ -230,6 +261,15 @@ public class IosSwitchView extends View {
         }
         mTrackPaint.setColor(drawColor);
         canvas.drawRoundRect(mTrackRect, radius, radius, mTrackPaint);
+
+        // 描边内缩半个线宽，避免半条线被视图边界裁掉
+        if (mTrackStrokeWidth > 0f) {
+            mTrackStrokePaint.setStrokeWidth(mTrackStrokeWidth);
+            float half = mTrackStrokeWidth / 2f;
+            mTrackStrokeRect.set(padLeft + half, padTop + half,
+                    mViewWidth - padRight - half, mViewHeight - padBottom - half);
+            canvas.drawRoundRect(mTrackStrokeRect, radius - half, radius - half, mTrackStrokePaint);
+        }
 
         float cx = padLeft + mThumbRadius + mThumbCurrentOffset;
         float cy = padTop + trackHeight / 2f;

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 传感器 / 采集信息：中心点 + 左右两圈波纹（描边），实际颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M12,12 m-2.1,0 a2.1,2.1 0 1,0 4.2,0 a2.1,2.1 0 1,0 -4.2,0Z" />
+    <path
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M8.6,8.6a4.8,4.8 0 0 0 0,6.8M15.4,8.6a4.8,4.8 0 0 1 0,6.8M6.1,6.1a8.3,8.3 0 0 0 0,11.8M17.9,6.1a8.3,8.3 0 0 1 0,11.8" />
+</vector>

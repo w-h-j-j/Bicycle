@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 通知面板 · 第 1 页「设置」：
+     上半是「左列（WiFi 卡 + 双小卡）+ 右列（亮度条 + 音量条）」的两栏拼版，
+     两栏都高 256px 所以底边对齐；下面再排活动模式 / 路线两张图标卡与一张通栏传感器卡。
+     亮度、音量条用旋转 270° 的 SeekBar 实现竖向（系统控件本身只支持横向），
+     旋转后左端朝下，progress 越大越往上，与截图方向一致。
+     页内所有数值/状态都是设计稿初值，真实回填属业务。 -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/set_page_bg"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="24px"
+        android:paddingRight="24px"
+        android:paddingBottom="20px">
+
+        <!-- ===== 上栏：WiFi + 双小卡 ｜ 亮度 + 音量 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12px"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="228px"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/card_wifi"
+                    style="@style/NotifyCard">
+
+                    <ImageView
+                        style="@style/NotifyCardIcon"
+                        android:contentDescription="WiFi"
+                        android:src="@drawable/ic_wifi_off"
+                        app:tint="@color/set_icon_tint" />
+
+                    <LinearLayout style="@style/NotifyCardTexts">
+
+                        <TextView
+                            style="@style/NotifyCardTitle"
+                            android:text="WiFi" />
+
+                        <TextView
+                            style="@style/NotifyCardSub"
+                            android:text="已关闭" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 双小卡：截图里只有图标没有文字，点进去分别是显示设置与指南针 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16px"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/tile_display"
+                        style="@style/NotifyTileCard"
+                        android:layout_width="104px">
+
+                        <ImageView
+                            android:layout_width="40px"
+                            android:layout_height="40px"
+                            android:contentDescription="显示设置"
+                            android:src="@drawable/ic_settings"
+                            app:tint="@color/set_icon_tint" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/tile_compass"
+                        style="@style/NotifyTileCard"
+                        android:layout_width="104px"
+                        android:layout_marginStart="20px">
+
+                        <ImageView
+                            android:layout_width="40px"
+                            android:layout_height="40px"
+                            android:contentDescription="指南针"
+                            android:src="@drawable/ic_compass"
+                            app:tint="@color/set_icon_tint" />
+                    </LinearLayout>
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="20px"
+                android:orientation="horizontal">
+
+                <!-- 亮度：底部「A」徽标即自动亮度 -->
+                <LinearLayout
+                    android:id="@+id/card_brightness"
+                    style="@style/NotifySliderCard">
+
+                    <FrameLayout
+                        android:layout_width="84px"
+                        android:layout_height="168px">
+
+                        <SeekBar
+                            android:id="@+id/sb_notify_brightness"
+                            android:layout_width="168px"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:max="100"
+                            android:maxHeight="6px"
+                            android:minHeight="6px"
+                            android:paddingStart="0dp"
+                            android:paddingEnd="0dp"
+                            android:progress="70"
+                            android:progressDrawable="@drawable/seekbar_notify_track"
+                            android:rotation="270"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_notify_thumb" />
+                    </FrameLayout>
+
+                    <TextView
+                        style="@style/NotifyBadgeAuto"
+                        android:layout_marginTop="10px"
+                        android:text="A" />
+                </LinearLayout>
+
+                <!-- 音量：底部喇叭 -->
+                <LinearLayout
+                    android:id="@+id/card_volume"
+                    style="@style/NotifySliderCard"
+                    android:layout_marginStart="16px">
+
+                    <FrameLayout
+                        android:layout_width="84px"
+                        android:layout_height="168px">
+
+                        <SeekBar
+                            android:id="@+id/sb_notify_volume"
+                            android:layout_width="168px"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:max="100"
+                            android:maxHeight="6px"
+                            android:minHeight="6px"
+                            android:paddingStart="0dp"
+                            android:paddingEnd="0dp"
+                            android:progress="65"
+                            android:progressDrawable="@drawable/seekbar_notify_track"
+                            android:rotation="270"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_notify_thumb" />
+                    </FrameLayout>
+
+                    <ImageView
+                        android:layout_width="40px"
+                        android:layout_height="40px"
+                        android:layout_marginTop="12px"
+                        android:contentDescription="音量"
+                        android:src="@drawable/ic_sound"
+                        app:tint="@color/set_switch_on_track" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== 活动模式 / 路线 ===== -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16px"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/card_activity"
+                style="@style/NotifyTileCard"
+                android:layout_width="228px">
+
+                <ImageView
+                    android:layout_width="40px"
+                    android:layout_height="40px"
+                    android:contentDescription="活动模式"
+                    android:src="@drawable/ic_bike"
+                    app:tint="@color/set_icon_tint" />
+
+                <TextView
+                    style="@style/NotifyCardTitle"
+                    android:layout_marginTop="10px"
+                    android:text="活动模式" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/card_route"
+                style="@style/NotifyTileCard"
+                android:layout_width="184px"
+                android:layout_marginStart="20px">
+
+                <ImageView
+                    android:layout_width="40px"
+                    android:layout_height="40px"
+                    android:contentDescription="路线"
+                    android:src="@drawable/ic_route"
+                    app:tint="@color/set_icon_tint" />
+
+                <TextView
+                    style="@style/NotifyCardTitle"
+                    android:layout_marginTop="10px"
+                    android:text="路线" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- ===== 传感器（通栏） ===== -->
+        <LinearLayout
+            android:id="@+id/card_sensor"
+            style="@style/NotifyCard"
+            android:layout_width="match_parent"
+            android:layout_height="144px"
+            android:layout_marginTop="16px">
+
+            <ImageView
+                style="@style/NotifyCardIcon"
+                android:contentDescription="传感器"
+                android:src="@drawable/ic_sensor"
+                app:tint="@color/set_icon_tint" />
+
+            <LinearLayout style="@style/NotifyCardTexts">
+
+                <TextView
+                    style="@style/NotifyCardTitle"
+                    android:text="传感器" />
+
+                <TextView
+                    style="@style/NotifyCardSub"
+                    android:text="暂无已连接的传感器" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

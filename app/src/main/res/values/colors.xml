@@ -86,4 +86,85 @@
     <color name="wifi_switch_on_thumb">#2196F3</color>  <!-- 开关开启滑块蓝 -->
     <color name="wifi_switch_off_thumb">#79747E</color> <!-- 开关关闭滑块灰 -->
     <color name="wifi_divider">#EEEEEE</color>          <!-- 弹窗头部分隔线 -->
+
+    <!-- 系统设置页配色（按截图淡紫 iOS/Material 混合风格：浅紫底 + 深一档紫卡片 + 紫色强调） -->
+    <color name="set_page_bg">#FFF7F3FA</color>         <!-- 页面背景（近白淡紫） -->
+    <color name="set_card_bg">#FFF1EAF6</color>         <!-- 分组卡片底（比页面深一档） -->
+    <color name="set_tile_bg">#FFE6DAF7</color>         <!-- 头部图标圆角方块底 -->
+    <color name="set_icon_tint">#FF2F2A4A</color>       <!-- 头部齿轮/亮度图标深色 -->
+    <color name="set_text_title">#FF191922</color>      <!-- 标题与页面名 -->
+    <color name="set_text_sub">#FF6E6A75</color>        <!-- 行内当前值（次要灰） -->
+    <color name="set_text_body">#FF4C4855</color>       <!-- 说明卡片正文（比当前值深、比标题浅） -->
+    <color name="set_text_section">#FF9E98A6</color>    <!-- 分组小标题（显示/单位） -->
+    <color name="set_divider">#FFE6E0EC</color>         <!-- 卡片内分隔线 -->
+    <color name="set_row_pressed">#FFE8E0F0</color>     <!-- 行按下态（整行可点需有可见反馈） -->
+    <color name="set_scrim">#73000000</color>           <!-- 贴底弹层的遮罩（45% 黑，自己画而非靠窗口 dim，才能跟着面板一起属性动画淡入淡出） -->
+    <color name="set_switch_on_track">#FF6750A4</color> <!-- 开关开启轨道紫 -->
+    <color name="set_switch_off_track">#FFEDE7F2</color><!-- 开关关闭轨道淡紫灰 -->
+    <color name="set_switch_stroke">#FFC9C2D2</color>   <!-- 开关轨道描边（关闭态轮廓） -->
+    <color name="set_switch_thumb_off">#FF8C8794</color><!-- 开关关闭滑块灰 -->
+    <color name="set_switch_thumb_on">#FFFFFFFF</color> <!-- 开关开启滑块白 -->
+    <color name="set_seek_track">#FFE4DEEB</color>      <!-- 亮度条底槽 -->
+    <color name="set_seek_progress">#FFCFC6DC</color>   <!-- 亮度条已填充段 -->
+    <color name="set_seek_thumb">#FF5B4A78</color>      <!-- 亮度条滑块紫 -->
+    <color name="set_dot_red">#FFE04A4A</color>         <!-- 「设备固件升级」标题后的提示红点 -->
+
+    <!-- 传感器（心率/速度踏频/功率）BLE 模块配色（沿用设置页淡紫底，额外补链路状态与实时数据色） -->
+    <color name="sensor_row_focus">#FFDCEAF6</color>    <!-- 列表选中行底（浅蓝） -->
+    <color name="sensor_state_ready">#FF4CAF50</color>  <!-- 链路就绪（绿） -->
+    <color name="sensor_state_wait">#FFFF9E64</color>   <!-- 握手中/订阅中（橙） -->
+    <color name="sensor_state_off">#FF9A9A9A</color>    <!-- 未连接（灰） -->
+    <color name="sensor_speed_text">#FF3F51B5</color>   <!-- 速度数字（蓝） -->
+    <color name="sensor_cadence_text">#FF00897B</color> <!-- 踏频数字（青绿） -->
+    <color name="sensor_hr_text">#FFE53935</color>      <!-- 心率数字（红） -->
+    <color name="sensor_power_text">#FF7B1FA2</color>   <!-- 功率数字（紫，与状态橙/心率红区分） -->
+    <color name="sensor_raw_text">#FF6A6A6A</color>     <!-- 原始报文十六进制（灰） -->
+    <!-- 二级页内的小按钮（海拔校准的「立即校准」/「输入海拔」） -->
+    <color name="set_btn_disabled">#FFD6D2DD</color>      <!-- 按钮不可用底色 -->
+    <color name="set_btn_text_disabled">#FF9B97A4</color> <!-- 按钮不可用文字 -->
+    <!-- 软件更新 / 故障诊断 / 关于 / 恢复出厂 / 隐私政策 页 -->
+    <color name="set_button_press">#FF574794</color>     <!-- 实心主按钮按下态（检查更新 / 导出日志） -->
+    <color name="set_danger">#FFE53935</color>           <!-- 危险动作色（恢复出厂按钮、清空日志描边） -->
+    <color name="set_danger_press">#FFC62828</color>     <!-- 危险实心按钮按下态 -->
+    <color name="set_warn_bg">#FFFDECEA</color>          <!-- 不可撤销操作的警告卡片底（淡红） -->
+    <color name="set_state_warn">#FF9C6500</color>       <!-- 检查失败态图标（暗橙，与红仅用于区分「失败」与「危险」） -->
+
+    <!-- 通知面板（FragmentNotify）的竖向滑条与页码圆点 -->
+    <!-- 截图这两条滑条是实心紫（与开关开启同色），比设置页亮度条那套灰紫更醒目，故另起一组 -->
+    <color name="notify_seek_track">#FFE6DEF2</color>      <!-- 竖条底槽（淡紫） -->
+    <color name="notify_dot_inactive">#FFCDC6D6</color>    <!-- 页码圆点未选中（灰紫） -->
+
+    <!-- ==================== 我的资料 / 自行车 ==================== -->
+    <!-- 选中自行车卡片描边与单选环：截图是青绿，与整站紫色系区分开，专门表达「当前车辆」 -->
+    <color name="bike_selected">#FF009688</color>
+    <color name="bike_selected_press">#FF00796B</color>
+    <!-- 底部动作面板「编辑自行车」铅笔蓝（删除沿用 set_danger 红） -->
+    <color name="action_edit">#FF1E88E5</color>
+    <!-- 弹窗「确定」浅底胶囊：比页面深一档的淡紫底 + 更浅描边，紫字 -->
+    <color name="dialog_pill_bg">#FFEDE7F2</color>
+    <color name="dialog_pill_stroke">#FFD9D2E0</color>
+    <!-- 身高/体重输入框：白底 + 灰描边圆角矩形 -->
+    <color name="number_box_bg">#FFFFFFFF</color>
+    <color name="number_box_stroke">#FFC9C2D2</color>
+
+    <!-- ==================== 心率区间页 ==================== -->
+    <!-- 6 个区间色块（恢复/热身/燃脂/有氧/乳酸阈/无氧），按设计稿取色，索引 0..5 -->
+    <color name="hr_zone_1">#FF00B8D4</color>
+    <color name="hr_zone_2">#FF43A047</color>
+    <color name="hr_zone_3">#FFF9A825</color>
+    <color name="hr_zone_4">#FFEF6C00</color>
+    <color name="hr_zone_5">#FFD32F2F</color>
+    <color name="hr_zone_6">#FF8E24AA</color>
+    <!-- 区间预览「= X bpm」与选中类型标题的紫强调（与开关开启同色，另起名便于表意） -->
+    <color name="hr_accent">#FF6750A4</color>
+
+    <!-- ==================== 功率区间页 ==================== -->
+    <!-- 7 个功率区间色块（恢复/耐力/节奏/乳酸阈/VO2max/无氧/神经肌肉），按 Coggan 惯例取色，索引 0..6 -->
+    <color name="pw_zone_1">#FF5B9BD5</color>
+    <color name="pw_zone_2">#FF4CAF50</color>
+    <color name="pw_zone_3">#FFFFC107</color>
+    <color name="pw_zone_4">#FFFF9800</color>
+    <color name="pw_zone_5">#FFF44336</color>
+    <color name="pw_zone_6">#FF9C27B0</color>
+    <color name="pw_zone_7">#FFE91E63</color>
 </resources>

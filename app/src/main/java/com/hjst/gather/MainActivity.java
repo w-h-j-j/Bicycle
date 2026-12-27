@@ -6,15 +6,18 @@ import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.view.View;
 import android.widget.Toast;
 
+import com.elvishew.xlog.LogUtils;
 import com.elvishew.xlog.XLog;
 import com.garmin.fit.BikeProfileMesg;
 import com.garmin.fit.DeviceInfoMesg;
 import com.garmin.fit.Gender;
 import com.garmin.fit.GpsMetadataMesg;
 import com.garmin.fit.LapMesg;
+import com.garmin.fit.LapTrigger;
 import com.garmin.fit.RecordMesg;
 import com.garmin.fit.SessionMesg;
 import com.garmin.fit.SourceType;
@@ -37,6 +40,10 @@ import androidx.recyclerview.widget.GridLayoutManager;
 import com.hjst.gather.databinding.ActivityMainBinding;
 import com.hjst.gather.fragments.SerialPortFragment;
 import com.hjst.gather.model.GridItemInfo;
+import com.hjst.gather.sensor.SensorBleManager;
+import com.hjst.gather.sensor.SensorReading;
+import com.hjst.gather.sensor.SensorScanItem;
+import com.hjst.gather.sensor.SensorType;
 import com.hjst.gather.ui.GridMenuAdapter;
 import com.hjst.gather.fragments.CompassFragment;
 import com.hjst.gather.fragments.BluetoothTestFragment;
@@ -46,12 +53,21 @@ import com.hjst.gather.fragments.LedControlFragment;
 import com.hjst.gather.fragments.TTSFragment;
 import com.hjst.gather.fit.FitFileManager;
 import com.hjst.gather.fragments.WifiFragment;
+import com.hjst.gather.fragments.SettingsFragment;
+import com.hjst.gather.fragments.FragmentMenu2;
+import com.hjst.gather.fragments.FragmentNotify;
+import com.hjst.gather.fragments.FragmentProfile;
+import com.hjst.gather.fragments.FragmentMyApp;
+import com.hjst.gather.fragments.SensorListFragment;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -78,6 +94,9 @@ public class MainActivity extends AppCompatActivity {
     private int fitSimTick;
     /** 模拟起点对应的真实墙钟，record 时间轴按每帧 +1 秒推进 */
     private long fitSimStart;
+    /** 演示用汇总累加器：工具类不做统计，圈/全程数据由“业务层”（这里即 SimAgg）自己累加后传入 */
+    //private SimAgg fitSessionAgg;
+    //private SimAgg fitLapAgg;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -90,6 +109,7 @@ public class MainActivity extends AppCompatActivity {
         // 申请通知权限并启动设备信息自动上报前台服务
         requestNotificationPermission();
         startAutoService();
+        startSensorService();
 
         // 长连接兜底预热：正常冷启动已在闪屏页连上；此处只覆盖"进程被回收后直接恢复 MainActivity"
         // 这条不走闪屏的路径。isRunning 判空保证幂等，不会打断闪屏期已建立的握手。
@@ -112,7 +132,74 @@ public class MainActivity extends AppCompatActivity {
         binding.rvMenu.setAdapter(adapter);
 
         // FIT 工具类演示：自动模拟一段 5 分钟骑行并落盘到 Download/fit（验证完可整段删除）
-        startFitSimulationIfNeeded();
+        //startFitSimulationIfNeeded();
+
+        // 【调试】在主页直接挂一份传感器回调，用来观察速度踏频数据是怎么进来的。
+        // 不想要时把 attachSensorDebugListener() 与该方法整段删掉即可，不影响其它功能。
+        //attachSensorDebugListener();
+    }
+
+    /** 传感器调试日志的前缀：logcat 里按这个 ASCII 串过滤，能拿到完整数据流水 */
+    private static final String SENSOR_DBG = "SENSOR_DBG";
+
+    /** 上一帧的时刻：用来打「帧间隔」，能直观看到 CSC 静置时也在每 ~344ms 重发同一帧 */
+    private final Map<String, Long> dbgFrameAt = new HashMap<>();
+    /** 上一帧的累计里程：用来打「本帧增量」，即速度/里程的换算结果 */
+    private final Map<String, Double> dbgDistance = new HashMap<>();
+    /** 扫描表整表回调很密，这句限流到每 5s 一条 */
+    private long dbgLastScanLogAt = 0L;
+
+    /**
+     * 注册主页的传感器回调（调试用）。
+     *
+     * <p>两个要知道的点：<br>
+     * 1) {@code SensorBleManager} 的回调表是<b>多播</b>的，这份和「传感器列表」「我的资料」页
+     * 各自独立收数据，互不顶替；也正因为每次调用都新建一个匿名 Listener（按对象去重），
+     * 本方法只应在 {@code onCreate} 调一次，重复调会让同样的日志打两遍；<br>
+     * 2) 只注册回调不会去连设备——连接由页面进入时调 {@code autoConnectSaved()} 触发，
+     * 不在这里补的话，日志里永远等不到 {@code onReading}。</p>
+     */
+    private void attachSensorDebugListener() {
+        SensorBleManager.getInstance(this).setListener(new SensorBleManager.Listener() {
+            @Override
+            public void onScanStateChanged(boolean scanning) {
+                //XLog.i(SENSOR_DBG + " 扫描：" + (scanning ? "进行中" : "已停止"));
+            }
+
+            @Override
+            public void onScanListChanged(List<SensorScanItem> items) {
+//                long now = SystemClock.elapsedRealtime();
+//                if (now - dbgLastScanLogAt < 5000L) {
+//                    return;
+//                }
+//                dbgLastScanLogAt = now;
+//                XLog.i(SENSOR_DBG + " 扫描表收到 " + items.size() + " 条广播");
+            }
+
+            @Override
+            public void onLinkStateChanged(String mac, int state, String desc) {
+                // state 数字一起打：4=READY 在界面上也叫"已连接"，只看文案分不清这两步
+                //XLog.i(SENSOR_DBG + " 链路 " + mac + " → state=" + state + " " + SensorBleManager.stateName(state) + "（" + desc + "）");
+            }
+
+            @Override
+            public void onReading(String mac, SensorReading reading) {
+                if (reading.type == SensorType.CSC) {
+                    XLog.i("速度踏频 speed：" + String.format(Locale.US, "%.1f", reading.speedKmh == null ? 0f : reading.speedKmh));
+                    XLog.i("速度踏频 distance："+ String.format(Locale.US, "%.2f", reading.distanceM / 1000));
+                }
+            }
+
+            @Override
+            public void onSavedChanged() {
+                //XLog.i(SENSOR_DBG + " 已保存列表变化，共 " + manager.savedSensors().size() + " 台");
+            }
+
+            @Override
+            public void onLog(String text) {
+                // Manager 内部每条日志本来就走 XLog，这里再打一遍只是重复，留空
+            }
+        });
     }
 
     /**
@@ -166,6 +253,42 @@ public class MainActivity extends AppCompatActivity {
                 "WiFi连接",
                 R.drawable.bg_icon_circle_cyan,
                 WifiFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_settings,
+                "系统设置",
+                R.drawable.bg_icon_circle_purple,
+                SettingsFragment.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_apps,
+                "菜单2",
+                R.drawable.bg_icon_circle_green,
+                FragmentMenu2.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_notifications,
+                "通知面板",
+                R.drawable.bg_icon_circle_purple,
+                FragmentNotify.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_person,
+                "我的资料",
+                R.drawable.bg_icon_circle_cyan,
+                FragmentProfile.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_apps,
+                "APP",
+                R.drawable.bg_icon_circle_purple,
+                FragmentMyApp.class.getName()
+        ));
+        menuItems.add(new GridItemInfo(
+                R.drawable.ic_sensor_ble,
+                "传感器",
+                R.drawable.bg_icon_circle_green,
+                SensorListFragment.class.getName()
         ));
     }
 
@@ -225,14 +348,11 @@ public class MainActivity extends AppCompatActivity {
      */
     private void startFitSimulationIfNeeded() {
         FitFileManager fit = FitFileManager.getInstance(this);
-        // 旋转重建或重复进入时避免叠跑：已在记录就不再起新模拟
+        fit.setListener(new FitSimListener());
+        fit.listFiles();
         if (fit.isRecording()) {
             return;
         }
-        fit.setFtp(200);            // 设了 TSS 才会计算
-        fit.setLapInterval(60);     // 60 秒自动分圈，5 分钟共 5 圈
-
-        fit.setListener(new FitSimListener());
 
         // 预登记一个模拟功率计（不登记也能正常记录，登记后平台能看到数据来源设备）
         DeviceInfoMesg sensor = new DeviceInfoMesg();
@@ -251,7 +371,7 @@ public class MainActivity extends AppCompatActivity {
         user.setDefaultMaxBikingHeartRate((short) 190);
         fit.setUserProfile(user);
 
-        // 2. 心率/功率区间：平台显示训练区间分布图（FTP 与 setFtp 保持一致）
+        // 2. 心率/功率区间：平台显示训练区间分布图（TSS 等由业务层自行计算后写进 session）
         ZonesTargetMesg zones = new ZonesTargetMesg();
         zones.setMaxHeartRate((short) 190);
         zones.setThresholdHeartRate((short) 165); // 心率阈值（LT）
@@ -284,9 +404,6 @@ public class MainActivity extends AppCompatActivity {
         // 6. 时钟对齐记录：两个时间戳均由工具类自动补当前时间
         fit.setTimestampCorrelation(new TimestampCorrelationMesg());
 
-        // 演示：历史记录列表页数据源（异步，结果走 onFilesListed 回调）
-        fit.listFiles();
-
         fitSimTick = 0;
         fit.startRecording("Demo_Ride.fit");
     }
@@ -295,11 +412,17 @@ public class MainActivity extends AppCompatActivity {
     private void dispatchSimulatedSensor() {
         FitFileManager fit = FitFileManager.getInstance(this);
         if (fitSimTick >= FIT_SIM_TOTAL) {
-            fit.stopRecording();
+            // 收尾：把累计好的末圈与全程汇总交给工具类一并写入；
+            // 上一圈后没有新数据时末圈传 null，避免写出空圈
+            //LapMesg lastLap = fitLapAgg.hasData() ? fitLapAgg.toLap(LapTrigger.SESSION_END) : null;
+            LapMesg lastLap = new LapMesg();
+            lastLap.setLapTrigger(LapTrigger.SESSION_END);
+            fit.stopRecording(lastLap, new SessionMesg());
             return;
         }
         int t = fitSimTick++;
-        RecordMesg r = fit.newRecord(fitSimStart + t * 1000L);
+        long millis = fitSimStart + t * 1000L;
+        RecordMesg r = fit.newRecord(millis);
         if (t < 120) {                 // 平路
             r.setSpeed(8.0f);          // m/s
             r.setPower(185);
@@ -334,7 +457,7 @@ public class MainActivity extends AppCompatActivity {
         // temperature 故意不设，演示"未采集 = null = 字段不写入"
         fit.appendRecord(r);
 
-        fitSimHandler.postDelayed(this::dispatchSimulatedSensor, 1000);
+        fitSimHandler.postDelayed(this::dispatchSimulatedSensor, 200);
     }
 
     /** 度 → semicircles，FIT 经纬度的存储单位。 */
@@ -464,14 +587,17 @@ public class MainActivity extends AppCompatActivity {
         }
 
         @Override
-        public void onRecordingStopped(String fileName, FitFileManager.FitFile file) {
+        public void onRecordingStopped(File savedFile, FitFileManager.FitFile file) {
+            // savedFile 指向 Download/fit 下的真实文件，完整路径直接可查
+            String fileName = savedFile.getName();
             SessionMesg session = file.getSession();
             String summary = session == null ? "无汇总(CRC 未通过)"
                     : String.format(Locale.US,
                             "里程 %.0f m / 均速 %.1f km/h / 均功率 %d W / 爬升 %d m / %d 圈",
                             session.getTotalDistance(), session.getAvgSpeed() * 3.6,
                             session.getAvgPower(), session.getTotalAscent(), session.getNumLaps());
-            XLog.i(TAG + ", FIT 模拟完成: " + fileName + ", CRC=" + file.isCrcValid() + ", " + summary);
+            XLog.i(TAG + ", FIT 模拟完成: " + savedFile.getAbsolutePath()
+                    + ", CRC=" + file.isCrcValid() + ", " + summary);
             Toast.makeText(MainActivity.this, "FIT 模拟完成\n" + summary, Toast.LENGTH_LONG).show();
             // 演示一：直接用 stop 回读的对象映射界面
             mapFitFileToHistoryUi(file);
@@ -488,12 +614,13 @@ public class MainActivity extends AppCompatActivity {
                         .append("  ").append(info.getSize() / 1024).append(" KB")
                         .append("  ").append(FIT_FILE_DATE.format(new Date(info.getLastModified())));
             }
+            FitFileManager.getInstance(getApplication()).readFile(files.get(1).getName());
             XLog.i(TAG + ", FIT 文件列表(" + files.size() + "):" + sb);
         }
 
         @Override
         public void onFileRead(FitFileManager.FitFile file) {
-            XLog.i(TAG + ", FIT 读盘回验: " + file.getFileName());
+            XLog.i(TAG + ", FIT 读盘回验: " + file.getFileName() + ",  total：" + file.getSession().getTotalDistance());
             mapFitFileToHistoryUi(file);
         }
 
@@ -551,6 +678,19 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
+     * 启动传感器链路监听前台服务（重复启动幂等：服务已在运行时只会再走一次 onStartCommand，
+     * 不会重复 onCreate，也就不会把同一个 listener 往多播表里塞两遍）
+     *
+     * <p>服务自己 {@code startForeground}（通知渠道「传感器服务」，常驻一条低优先级通知），
+     * 因此 App 退到桌面后监听不会被系统回收；用 {@code startForegroundService} 是为兼容
+     * Android 8+ 的后台启动限制。</p>
+     */
+    private void startSensorService() {
+        ContextCompat.startForegroundService(this, new Intent(this, BleServer.class));
+        XLog.d(TAG + "   BleServer 已启动");
+    }
+
+    /**
      * Android 13+ 通知为运行时权限，需动态申请；低版本无需处理
      */
     private void requestNotificationPermission() {
@@ -564,6 +704,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         if (binding.fragmentContainer.getVisibility() == View.VISIBLE) {
+            //有二级页（颜色模式等）先弹回上一级，没有才回网格菜单
+            if (getSupportFragmentManager().popBackStackImmediate()) return;
             navigateBack();
         } else {
             super.onBackPressed();

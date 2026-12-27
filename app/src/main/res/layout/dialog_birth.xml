@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 出生年月弹窗：标题 + 「年份」步进 + 「月份」步进 + 右下取消/确定。
+         步进 = ⊖ 数值 ⊕ 横排，圆圈是 ic_remove_circle / ic_add_circle（描边圆），数值居中固定宽度防抖动。
+         年份/月份范围与合法性由 FragmentProfile 控制（业务真正落库属后续）。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="34px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            style="@style/SettingsDialogTitle"
+            android:text="出生年月" />
+
+        <!-- 年份 -->
+        <TextView
+            style="@style/StepperLabel"
+            android:layout_marginTop="26px"
+            android:text="年份" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6px"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btn_year_minus"
+                style="@style/StepperBtn"
+                android:contentDescription="年份减"
+                android:src="@drawable/ic_remove_circle" />
+
+            <TextView
+                android:id="@+id/tv_birth_year"
+                style="@style/StepperValue"
+                android:text="1998" />
+
+            <ImageView
+                android:id="@+id/btn_year_plus"
+                style="@style/StepperBtn"
+                android:contentDescription="年份加"
+                android:src="@drawable/ic_add_circle" />
+        </LinearLayout>
+
+        <!-- 月份 -->
+        <TextView
+            style="@style/StepperLabel"
+            android:layout_marginTop="24px"
+            android:text="月份" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6px"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/btn_month_minus"
+                style="@style/StepperBtn"
+                android:contentDescription="月份减"
+                android:src="@drawable/ic_remove_circle" />
+
+            <TextView
+                android:id="@+id/tv_birth_month"
+                style="@style/StepperValue"
+                android:text="3" />
+
+            <ImageView
+                android:id="@+id/btn_month_plus"
+                style="@style/StepperBtn"
+                android:contentDescription="月份加"
+                android:src="@drawable/ic_add_circle" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_birth_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_birth_confirm"
+                style="@style/DialogConfirm"
+                android:text="确定" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

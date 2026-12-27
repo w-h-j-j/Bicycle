@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 设置页通用确认弹窗（截图「切换连接？」）：标题 + 正文 + 右下两个文字按钮。
+         由 FragmentDeviceConnect 装进 AlertDialog，窗口背景设透明后圆角由 bg_settings_dialog 承担；
+         按钮用 TextView + selector（bg_settings_dialog_btn）而不是 Dialog 自带按钮，
+         这样字号、颜色、按下态都能跟页面这套配色对齐。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="34px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            android:id="@+id/tv_dialog_title"
+            style="@style/SettingsDialogTitle"
+            android:text="切换连接？" />
+
+        <TextView
+            android:id="@+id/tv_dialog_body"
+            style="@style/SettingsDialogBody"
+            android:text="关闭蓝牙会断开手机和耳机，并中断消息、音乐控制、数据同步及耳机音频。是否继续？" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_confirm"
+                style="@style/SettingsDialogButton"
+                android:layout_marginStart="6px"
+                android:text="确认切换" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

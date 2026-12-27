@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 「APP」应用列表页（按截图还原外观）：
+         头部 = 淡紫圆角图标块 + 「APP」标题，常驻顶部不参与滚动，与设置二级页同一套规格；
+         正文 = RecyclerView 平铺「字母分组卡片」条目（item_app_group），按首字母排序，
+         分组标题、卡片底、行内图标/名称/分隔线全部由 item_app_group.xml 承载。
+         长按某行弹出底部操作面板（dialog_app_sheet，逻辑在 FragmentMyApp.AppSheet）。
+         尺寸一律用 px 写死（按 480x800 采集器屏标定），便于整份复制到其他工程。
+         顶部状态栏不做；底部为按钮栏（bottom_navi_style），返回走栏内 btn_back（与物理返回同路 MainActivity.onBackPressed()）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="APP"
+                    android:src="@drawable/ic_apps"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="APP"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- ===== 列表：铺到屏底盖在按钮栏之下，paddingBottom 留出一个栏高（clipToPadding=false），
+             保证滚到最底时末尾组卡片不被栏盖住 ===== -->
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/rv_apps"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:paddingBottom="@dimen/DIMEN_88PX"
+            android:scrollbars="none" />
+
+        <!-- ===== 底部按钮栏：贴在屏底盖在列表之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

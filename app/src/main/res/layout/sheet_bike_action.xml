@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 自行车「更多」底部动作面板（点卡片右上 ⋮ 弹出，装进全屏非浮窗 Dialog，见 SettingsSheetDialog）：
+         根 FrameLayout 铺满屏，① sheet_mask 自绘遮罩（点它关闭），② sheet_panel 贴底满宽。
+         两行动作：编辑自行车（蓝铅笔）/ 删除自行车（红垃圾桶），无单选环、无标题（照截图）。
+         行容器复用 SettingsSheetRow（按下态 + 撑满内容区）。 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <View
+            android:id="@+id/sheet_mask"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/set_scrim"
+            android:contentDescription="关闭操作面板" />
+
+        <LinearLayout
+            android:id="@+id/sheet_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_settings_sheet"
+            android:orientation="vertical"
+            android:paddingTop="26px"
+            android:paddingBottom="28px">
+
+            <LinearLayout
+                android:id="@+id/act_edit"
+                style="@style/SettingsSheetRow"
+                android:paddingLeft="30px"
+                android:paddingRight="30px">
+
+                <ImageView
+                    android:layout_width="46px"
+                    android:layout_height="46px"
+                    android:contentDescription="编辑"
+                    android:src="@drawable/ic_edit"
+                    android:tint="@color/action_edit" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="26px"
+                    android:layout_weight="1"
+                    android:text="编辑自行车"
+                    android:textColor="@color/set_text_title"
+                    android:textSize="29px" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/act_delete"
+                style="@style/SettingsSheetRow"
+                android:paddingLeft="30px"
+                android:paddingRight="30px">
+
+                <ImageView
+                    android:layout_width="46px"
+                    android:layout_height="46px"
+                    android:contentDescription="删除"
+                    android:src="@drawable/ic_delete"
+                    android:tint="@color/set_danger" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="26px"
+                    android:layout_weight="1"
+                    android:text="删除自行车"
+                    android:textColor="@color/set_danger"
+                    android:textSize="29px" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
+</layout>

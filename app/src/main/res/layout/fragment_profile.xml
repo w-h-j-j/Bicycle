@@ -1,0 +1,276 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 我的资料页（系统设置入口之一）：
+         头部图标块 + 三组卡片。
+         「用户信息」是四行「标题在上、当前值在下 + 右箭头」，点每行弹对应输入框（性别/出生年月/身高/体重）；
+         「自行车参数」「训练区间」是「左图标 + 标题/副文案 + 右箭头」，分别进我的自行车 / 心率区间 / 功率区间。
+         行、卡片、分隔线全部复用 Settings* 样式族；数值文案只是设计稿占位，真实资料属业务。尺寸一律 px 写死。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="我的资料"
+                    android:src="@drawable/ic_person"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="我的资料"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 用户信息 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="用户信息" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_gender"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="性别" />
+
+                            <TextView
+                                android:id="@+id/tv_profile_gender"
+                                style="@style/SettingsRowValue"
+                                android:text="男" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_birth"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="出生年月" />
+
+                            <TextView
+                                android:id="@+id/tv_profile_birth"
+                                style="@style/SettingsRowValue"
+                                android:text="1998 年 3 月" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_height"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="身高" />
+
+                            <TextView
+                                android:id="@+id/tv_profile_height"
+                                style="@style/SettingsRowValue"
+                                android:text="175 cm" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_weight"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="重量" />
+
+                            <TextView
+                                android:id="@+id/tv_profile_weight"
+                                style="@style/SettingsRowValue"
+                                android:text="70.0 kg" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 自行车参数 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="自行车参数" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_bike"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_single">
+
+                        <ImageView
+                            style="@style/ProfileRowIcon"
+                            android:src="@drawable/ic_bike" />
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="我的自行车" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="轮径、曲柄长度等车辆参数" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 训练区间 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="训练区间" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_hr_zone"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <ImageView
+                            style="@style/ProfileRowIcon"
+                            android:src="@drawable/ic_favorite_border" />
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="心率区间" />
+
+                            <TextView
+                                android:id="@+id/tv_profile_hr_zone"
+                                style="@style/SettingsRowValue"
+                                android:text="最大心率区间" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_power_zone"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <ImageView
+                            style="@style/ProfileRowIcon"
+                            android:src="@drawable/ic_bolt" />
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="功率区间" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="基于 FTP%" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

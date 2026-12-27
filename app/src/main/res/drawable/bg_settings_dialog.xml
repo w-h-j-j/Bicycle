@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置页二级页弹窗底：比卡片更浅一档的近白淡紫圆角矩形（AlertDialog 窗口背景设透明后由本图承担圆角） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_page_bg" />
+    <corners android:radius="28px" />
+</shape>

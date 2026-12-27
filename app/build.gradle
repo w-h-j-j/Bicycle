@@ -93,4 +93,7 @@ dependencies {
     // 官方 Garmin FIT SDK：零传递依赖，Java 8 目标，文件头/CRC/字段换算全部内置
     implementation 'com.garmin:fit:21.223.0'
 
+    // 汉字转拼音：APP 应用列表按中文名的拼音声母分组（多音字取常用读音，支持自定义首字母多音）
+    implementation 'com.belerweb:pinyin4j:2.5.1'
+
 }

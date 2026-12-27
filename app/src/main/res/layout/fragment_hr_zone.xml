@@ -1,0 +1,278 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 心率区间页（我的资料 → 训练区间 → 心率区间）：
+         头部 + 可滚动正文 + 底部 ←/✓ 栏。正文含：
+         ① 区间类型（单选：最大心率 / 储备心率 / 乳酸阈，右侧✓）+ ⓘ 说明弹窗；
+         ② 基准心率卡（按模式显示 最大心率 / 静息心率 / 乳酸阈心率，点开数字弹窗）；
+         ③ 区间列表（6 行，点开 Zn 上限弹窗，实时换算 bpm）；
+         ④ 恢复默认数据。所有计算/持久化在 FragmentHrZone，本布局只搭骨架，文案为设计稿占位。尺寸一律 px。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部 ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="心率区间"
+                    android:src="@drawable/ic_favorite_border"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="心率区间"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 区间类型（标题 + ⓘ） ===== -->
+                <!-- 分区上间距放外层容器：SettingsSectionLabel 自带 marginTop=28px，与 ⓘ 同行时会把标题下压、ⓘ 留在上方导致错位裁切，故标题顶边距归零、间距交给本行 -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="28px"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        style="@style/SettingsSectionLabel"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginTop="0px"
+                        android:text="区间类型" />
+
+                    <ImageView
+                        android:id="@+id/iv_hr_info"
+                        android:layout_width="34px"
+                        android:layout_height="34px"
+                        android:layout_marginStart="10px"
+                        android:background="@drawable/bg_settings_dialog_btn"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:contentDescription="区间类型说明"
+                        android:padding="4px"
+                        android:src="@drawable/ic_info_outline"
+                        app:tint="@color/set_text_sub" />
+                </LinearLayout>
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_type_max"
+                        style="@style/HrTypeRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <TextView
+                            android:id="@+id/tv_type_max"
+                            style="@style/HrTypeText"
+                            android:text="最大心率区间" />
+
+                        <ImageView
+                            android:id="@+id/iv_check_max"
+                            style="@style/HrTypeCheck" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_type_hrr"
+                        style="@style/HrTypeRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <TextView
+                            android:id="@+id/tv_type_hrr"
+                            style="@style/HrTypeText"
+                            android:text="储备心率区间" />
+
+                        <ImageView
+                            android:id="@+id/iv_check_hrr"
+                            style="@style/HrTypeCheck" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_type_lthr"
+                        style="@style/HrTypeRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <TextView
+                            android:id="@+id/tv_type_lthr"
+                            style="@style/HrTypeText"
+                            android:text="乳酸阈心率区间" />
+
+                        <ImageView
+                            android:id="@+id/iv_check_lthr"
+                            style="@style/HrTypeCheck" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 基准心率（按模式显隐） ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_max_hr"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_single">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="最大心率" />
+
+                            <TextView
+                                android:id="@+id/tv_max_hr"
+                                style="@style/SettingsRowValue"
+                                android:text="190 bpm" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/v_div_rest"
+                        style="@style/SettingsDivider"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/row_rest_hr"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_single"
+                        android:visibility="gone">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="静息心率" />
+
+                            <TextView
+                                android:id="@+id/tv_rest_hr"
+                                style="@style/SettingsRowValue"
+                                android:text="60 bpm" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+
+                    <View
+                        android:id="@+id/v_div_lthr"
+                        style="@style/SettingsDivider"
+                        android:visibility="gone" />
+
+                    <LinearLayout
+                        android:id="@+id/row_lthr"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_single"
+                        android:visibility="gone">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="乳酸阈心率" />
+
+                            <TextView
+                                android:id="@+id/tv_lthr"
+                                style="@style/SettingsRowValue"
+                                android:text="160 bpm" />
+                        </LinearLayout>
+
+                        <ImageView style="@style/SettingsRowChevron" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 区间列表（代码 inflate 6 行） ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/ll_hr_zones"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+
+                <!-- ===== 恢复默认数据 ===== -->
+                <TextView
+                    android:id="@+id/btn_hr_reset"
+                    style="@style/HrResetBtn"
+                    android:text="恢复默认数据" />
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末尾卡不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：原「← 返回 / ✓ 保存」并入 bottom_navi_style，返回键居左、操作键居右 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <ImageView
+                android:id="@+id/btn_hr_back"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="返回"
+                android:src="@drawable/ic_back_arrow" />
+
+            <ImageView
+                android:id="@+id/btn_hr_save"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="保存"
+                android:src="@drawable/ic_check" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

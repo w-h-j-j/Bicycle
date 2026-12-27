@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 手机配对行尾：二维码（三个定位角 + 若干码点），实际颜色由布局 tint 决定 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF212121"
+        android:fillType="evenOdd"
+        android:pathData="M3,3 L9,3 L9,9 L3,9 Z M4.4,4.4 L4.4,7.6 L7.6,7.6 L7.6,4.4 Z M15,3 L21,3 L21,9 L15,9 Z M16.4,4.4 L16.4,7.6 L19.6,7.6 L19.6,4.4 Z M3,15 L9,15 L9,21 L3,21 Z M4.4,16.4 L4.4,19.6 L7.6,19.6 L7.6,16.4 Z" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M5.2,5.2 L6.8,5.2 L6.8,6.8 L5.2,6.8 Z M17.2,5.2 L18.8,5.2 L18.8,6.8 L17.2,6.8 Z M5.2,17.2 L6.8,17.2 L6.8,18.8 L5.2,18.8 Z M11,3 L13,3 L13,5 L11,5 Z M11,7 L13,7 L13,9 L11,9 Z M15,11 L17,11 L17,13 L15,13 Z M19,11 L21,11 L21,13 L19,13 Z M11,15 L13,15 L13,17 L11,17 Z M15,15 L17,15 L17,17 L15,17 Z M19,15 L21,15 L21,17 L19,17 Z M11,19 L13,19 L13,21 L11,21 Z M15,19 L17,19 L17,21 L15,21 Z M19,19 L21,19 L21,21 L19,21 Z" />
+</vector>

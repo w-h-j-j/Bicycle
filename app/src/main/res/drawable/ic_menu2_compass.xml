@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 菜单2「指南针」：实心圆盘 + 镂空指针。
+     指针必须用 evenOdd 从圆盘里「挖」出来（设计稿是深色圆 + 浅色针），
+     若改成再画一条白色 path，整张图被 tint 换色时白针会跟着变色。
+     中心那颗小圆点单独画（叠加在镂空之上），补出罗盘轴心。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF212121"
+        android:fillType="evenOdd"
+        android:pathData="M12,2.2a9.8,9.8 0 1,0 0.1,0zM16.9,7.1L13.7,13.7L7.1,16.9L10.3,10.3z" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M12,12m-1.4,0a1.4,1.4 0 1,0 2.8,0a1.4,1.4 0 1,0 -2.8,0" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 系统设置页分组卡片底：比页面深一档的淡紫圆角矩形（组内多行共用一张卡） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_card_bg" />
+    <corners android:radius="28px" />
+</shape>

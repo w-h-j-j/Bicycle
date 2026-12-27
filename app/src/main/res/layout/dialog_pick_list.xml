@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 轮径 / 曲柄长度选择弹窗（共用一份布局）：标题 +（可选右上副标）+ 可滚动单选列表 + 取消/确定。
+         列表项由 FragmentBikeAdd 按数据 inflate item_pick_row 追加到 ll_pick_list；
+         ScrollView 固定高度让长列表内部滚动（轮径近 40 项，曲柄约 10 项）。
+         标题（选择轮径/选择曲柄长度）、右上副标（轮胎周长/隐藏）、初选中项由代码设置。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="30px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            android:id="@+id/tv_pick_title"
+            style="@style/SettingsDialogTitle"
+            android:text="选择轮径" />
+
+        <TextView
+            android:id="@+id/tv_pick_header"
+            style="@style/PickListHeaderSub"
+            android:text="轮胎周长" />
+
+        <ScrollView
+            android:id="@+id/sv_pick_list"
+            android:layout_width="match_parent"
+            android:layout_height="470px"
+            android:layout_marginTop="10px"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/ll_pick_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_pick_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_pick_confirm"
+                style="@style/DialogConfirm"
+                android:text="确定" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

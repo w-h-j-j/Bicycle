@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开关关闭态：淡灰胶囊轨道带细描边 + 灰色滑块贴左（截图「自动背光调整」即此态）。
+     控件固定 95x47px，滑块直径 35px（四周各留 6px），故左 inset 6px、右 inset 54px。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/set_switch_off_track" />
+            <corners android:radius="23px" />
+            <stroke
+                android:width="2px"
+                android:color="@color/set_switch_stroke" />
+        </shape>
+    </item>
+    <item
+        android:bottom="6px"
+        android:left="6px"
+        android:right="54px"
+        android:top="6px">
+        <shape android:shape="oval">
+            <solid android:color="@color/set_switch_thumb_off" />
+        </shape>
+    </item>
+</layer-list>

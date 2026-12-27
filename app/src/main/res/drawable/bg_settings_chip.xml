@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 胶囊标签底（隐私政策「最后更新：xxx」）：与头部图标块同色，圆角给足即为胶囊 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="100px" />
+    <solid android:color="@color/set_tile_bg" />
+</shape>

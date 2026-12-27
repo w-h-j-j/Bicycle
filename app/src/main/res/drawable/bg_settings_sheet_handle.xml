@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部弹层顶部的短横条：按截图保留这个视觉元素，但本弹窗不做拖拽关闭/拖动改高，
+     所以它只是装饰（clickable 默认 false，不参与任何手势）。 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_switch_stroke" />
+    <corners android:radius="4px" />
+</shape>

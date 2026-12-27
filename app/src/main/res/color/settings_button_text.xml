@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 按钮文字色：可用时深紫，置灰时浅灰。TextView / Button 带 state_enabled，
+     所以这里能用 ColorStateList（不像选中项变紫那样必须代码切） -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:state_enabled="false"
+        android:color="@color/set_btn_text_disabled" />
+    <item android:color="@color/set_switch_on_track" />
+</selector>

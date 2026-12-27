@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 声音页的场景提示音选择弹窗（点声音页任意一行弹出，由 SoundPickSheet 装进全屏 Dialog）：
+         根 FrameLayout 铺满整屏（窗口是非浮窗的，见 SettingsSheetDialog），里面两层：
+         ① sheet_mask = 自己画的遮罩（set_scrim），点它关闭，进出场跟着面板一起做 alpha 属性动画；
+         ② sheet_panel = 面板本体（ScrollView，layout_gravity=bottom 贴底 + match_parent 满宽），
+            进出场做的是它自己的 translationY，所以面板外区域也在窗口内，点击收得到。
+         面板底与上两角圆角在 sheet_panel 的 background 上（窗口底已透明）。
+         顶部短横条（装饰，本弹窗不可拖）+ 标题（被点行的场景名）+ 关闭 / 默认 / 自定义 三项；
+         左右缩进由内层 LinearLayout 统一给 24px，选项行撑满内容区。
+         「自定义」不是单选档而是展开/收起（箭头换 ic_expand_less，展开区露出说明段与文件列表容器）。
+         面板 wrap_content 最高就到屏高，内容再多靠它自己滚，不会被裁。
+         圆点复用休眠页那套 radio_sleep 两态图；尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <!-- ===== 遮罩：铺满整屏，点它关闭；alpha 由代码从 0 动到 1 ===== -->
+        <View
+            android:id="@+id/sheet_mask"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/set_scrim"
+            android:contentDescription="关闭提示音选择" />
+
+        <!-- ===== 面板：贴底满宽 ===== -->
+        <ScrollView
+            android:id="@+id/sheet_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_settings_sheet"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="28px">
+
+                <!-- ===== 顶部短横条：纯装饰，不可点也不接手势 ===== -->
+                <View style="@style/SettingsSheetHandle" />
+
+                <!-- ===== 标题：场景名，由 SoundPickSheet 按被点行改写 ===== -->
+                <TextView
+                    android:id="@+id/tv_sheet_title"
+                    style="@style/SettingsSheetTitle"
+                    android:text="返回" />
+
+                <!-- ===== 关闭 ===== -->
+                <LinearLayout
+                    android:id="@+id/opt_off"
+                    style="@style/SettingsSheetRow">
+
+                    <RadioButton
+                        android:id="@+id/rb_off"
+                        style="@style/SleepOptionRadio" />
+
+                    <TextView
+                        android:id="@+id/tv_off_title"
+                        style="@style/SettingsSheetText"
+                        android:text="关闭" />
+                </LinearLayout>
+
+                <View style="@style/SettingsSheetDivider" />
+
+                <!-- ===== 默认：副文案是当前默认音频文件名，行尾喇叭试听 ===== -->
+                <LinearLayout
+                    android:id="@+id/opt_default"
+                    style="@style/SettingsSheetRow">
+
+                    <RadioButton
+                        android:id="@+id/rb_default"
+                        style="@style/SleepOptionRadio" />
+
+                    <LinearLayout style="@style/SettingsRowTexts">
+
+                        <TextView
+                            android:id="@+id/tv_default_title"
+                            style="@style/SettingsSheetText"
+                            android:text="默认" />
+
+                        <TextView
+                            android:id="@+id/tv_default_file"
+                            style="@style/SettingsSheetSub"
+                            android:text="2B_Key_Back.wav" />
+                    </LinearLayout>
+
+                    <!-- 喇叭自身可点，事件不冒泡到整行，所以点试听不会误切选中档 -->
+                    <ImageView
+                        android:id="@+id/btn_preview_default"
+                        style="@style/SettingsSheetSpeaker"
+                        android:contentDescription="试听默认提示音" />
+                </LinearLayout>
+
+                <View style="@style/SettingsSheetDivider" />
+
+                <!-- ===== 自定义：整行点击展开/收起，无圆点（文字比另两档再缩进 8px，照截图） ===== -->
+                <LinearLayout
+                    android:id="@+id/row_custom"
+                    style="@style/SettingsSheetRow">
+
+                    <TextView
+                        android:id="@+id/tv_custom_title"
+                        style="@style/SettingsSheetText"
+                        android:layout_width="0dp"
+                        android:layout_marginStart="111px"
+                        android:layout_weight="1"
+                        android:text="自定义" />
+
+                    <ImageView
+                        android:id="@+id/iv_custom_arrow"
+                        style="@style/SettingsSheetArrow"
+                        android:contentDescription="展开自定义音频列表" />
+                </LinearLayout>
+
+                <!-- ===== 自定义展开区：默认收起；文件列表由业务往 list_custom 里 addView ===== -->
+                <LinearLayout
+                    android:id="@+id/zone_custom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        style="@style/SettingsSheetNote"
+                        android:text="将音频文件复制到 /sdcard/ringtones，再打开此列表。点喇叭试听，点文件名选用。" />
+
+                    <LinearLayout
+                        android:id="@+id/list_custom"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </FrameLayout>
+</layout>

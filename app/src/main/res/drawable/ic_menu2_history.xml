@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 菜单2「历史记录」：描边历史钟。圆弧从左上缺口处顺时针绕大半圈回到左侧，
+     缺口处补一个实心三角当回旋箭头，再画两根指针。
+     （工程已有的 ic_history 是实心版，设计稿这里是线框，故另开一份。） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M6.6,6.4A7.7,7.7 0 1 1 4.3,12" />
+    <path
+        android:fillColor="#FF212121"
+        android:pathData="M2.6,8.1L8.6,4.6L7.9,10.6Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FF212121"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12,7.6V12.2L15.4,14.2" />
+</vector>

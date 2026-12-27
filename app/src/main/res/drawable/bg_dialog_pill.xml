@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 弹窗「确定」浅底胶囊：淡紫底 + 更浅描边 + 大圆角（截图非实心紫，是浅底紫字），按下加深 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/set_row_pressed" />
+            <stroke android:width="2px" android:color="@color/dialog_pill_stroke" />
+            <corners android:radius="60px" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/dialog_pill_bg" />
+            <stroke android:width="2px" android:color="@color/dialog_pill_stroke" />
+            <corners android:radius="60px" />
+        </shape>
+    </item>
+</selector>

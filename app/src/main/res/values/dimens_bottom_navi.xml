@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部按钮栏尺寸：样式里以 @dimen 引用，单独建文件避免混入页面 px 写死的那套尺寸 -->
+<resources>
+    <!-- 按钮栏高度 / 栏内按钮边长（480x800 采集器屏标定） -->
+    <dimen name="DIMEN_88PX">88px</dimen>
+</resources>

@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 添加 / 编辑自行车页（我的自行车 → ＋，或 ⋮ → 编辑）：
+         头部图标块 + 三段（名称输入卡 / 轮径选择行 / 曲柄长度选择行）+ 底部操作栏（← 返回 / ✓ 保存）。
+         轮径、曲柄行点开弹可滚动的单选列表弹窗（dialog_pick_list，同一份布局复用）。
+         车辆保存与轮径/曲柄数据源属业务，这里只做界面与点击初始化。尺寸一律 px 写死。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部 ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_alignParentTop="true"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="添加自行车"
+                    android:src="@drawable/ic_bike"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tv_bike_add_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="添加自行车"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="24px">
+
+                <!-- ===== 名称 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="名称" />
+
+                <EditText
+                    android:id="@+id/et_bike_name"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_card"
+                    android:hint="例如：公路车、山地车"
+                    android:importantForAutofill="no"
+                    android:inputType="text"
+                    android:paddingLeft="24px"
+                    android:paddingTop="30px"
+                    android:paddingRight="24px"
+                    android:paddingBottom="30px"
+                    android:textColor="@color/set_text_title"
+                    android:textColorHint="@color/set_text_section"
+                    android:textSize="28px" />
+
+                <!-- ===== 轮径 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="轮径" />
+
+                <LinearLayout
+                    android:id="@+id/row_wheel"
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_card">
+
+                    <TextView
+                        android:id="@+id/tv_bike_wheel"
+                        style="@style/SettingsRowTitle"
+                        android:layout_weight="1"
+                        android:text="700c × 25 (2105 mm)" />
+
+                    <ImageView style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <!-- ===== 曲柄长度 ===== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="曲柄长度" />
+
+                <LinearLayout
+                    android:id="@+id/row_crank"
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_card">
+
+                    <TextView
+                        android:id="@+id/tv_bike_crank"
+                        style="@style/SettingsRowTitle"
+                        android:layout_weight="1"
+                        android:text="170.0 mm" />
+
+                    <ImageView style="@style/SettingsRowChevron" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末尾输入卡不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：原「← 返回 / ✓ 保存」并入 bottom_navi_style，返回键居左、操作键居右 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <ImageView
+                android:id="@+id/btn_add_back"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="返回"
+                android:src="@drawable/ic_back_arrow" />
+
+            <ImageView
+                android:id="@+id/btn_add_save"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:layout_marginEnd="12px"
+                style="@style/PageBottomBtn"
+                android:contentDescription="保存"
+                android:src="@drawable/ic_check" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

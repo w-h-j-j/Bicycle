@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 按钮可用态底色：与头部图标块同色，圆角与截图一致 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <corners android:radius="14px" />
+    <solid android:color="@color/set_tile_bg" />
+</shape>

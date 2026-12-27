@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 海拔校准页（系统设置 → 传感器 → 海拔校准）：
+         顶部「当前海拔」只读行 + 自动 / 手动 二选一，两个选项各带一段说明和一个动作按钮。
+         与其它单选页的两处差异：
+         1) 圆点用圆环样式（radio_ring，外圈 + 中心点），选中项标题不变色不加粗，只靠圆环表达；
+         2) 选项内带按钮，可用性随选中项联动 —— 选自动时「立即校准」可用、「输入海拔」置灰，反过来同理。
+            两态由 bg_settings_button 与 res/color/settings_button_text 跟随 enabled 自动切，代码只管setEnabled。
+         海拔读数、校准动作、海拔输入弹窗属业务。尺寸一律 px 写死。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="海拔校准"
+                    android:src="@drawable/ic_altitude"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="海拔校准"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 当前海拔（只读，值由业务回填；拿不到时用长横杠占位） ===== -->
+                <LinearLayout
+                    android:id="@+id/row_altitude_now"
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_card"
+                    android:clickable="false"
+                    android:focusable="false">
+
+                    <TextView
+                        style="@style/SettingsRowTitle"
+                        android:layout_weight="1"
+                        android:text="当前海拔"
+                        android:textSize="32px" />
+
+                    <TextView
+                        android:id="@+id/tv_altitude_now"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="—"
+                        android:textColor="@color/set_text_title"
+                        android:textSize="32px"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
+                <!-- ===== 自动 / 手动 ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 自动：默认选中，「立即校准」可用 -->
+                    <LinearLayout
+                        android:id="@+id/opt_auto"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_auto"
+                                    style="@style/AltitudeRadio" />
+
+                                <TextView
+                                    style="@style/SleepOptionText"
+                                    android:text="自动" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/AltitudeDescText"
+                                android:text="每天根据当前位置优先使用离线地形校准海拔，缺少地形时使用 GPS。联网时更新海平面气压。" />
+
+                            <TextView
+                                android:id="@+id/btn_calibrate"
+                                style="@style/AltitudeButton"
+                                android:text="立即校准" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 手动：未选中时「输入海拔」置灰 -->
+                    <LinearLayout
+                        android:id="@+id/opt_manual"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_manual"
+                                    style="@style/AltitudeRadio" />
+
+                                <TextView
+                                    style="@style/SleepOptionText"
+                                    android:text="手动" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/AltitudeDescText"
+                                android:text="手动输入当前海拔高度后，气压计基准值将重置。" />
+
+                            <TextView
+                                android:id="@+id/btn_input_altitude"
+                                style="@style/AltitudeButton"
+                                android:enabled="false"
+                                android:text="输入海拔" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

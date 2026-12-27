@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 页码圆点（选中）：截图里当前页是一条短横而非圆点，故用圆角矩形承担 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/set_switch_on_track" />
+    <corners android:radius="5px" />
+</shape>

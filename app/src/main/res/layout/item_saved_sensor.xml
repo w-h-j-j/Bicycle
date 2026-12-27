@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 已保存传感器列表单项（SensorListFragment + SavedSensorAdapter）：
+     行1 名称(含类型) + 连接状态；行2 MAC + 删除键；行3 实时值大字。
+     整行可点=连接/断开切换（bg_sensor_row 涟漪反馈）；删除键自身可点=确认后摘除，事件不冒泡。
+     尺寸一律 px 写死（480x800 @280dpi 标定）。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sensor_row"
+    android:orientation="vertical"
+    android:paddingLeft="16px"
+    android:paddingTop="14px"
+    android:paddingRight="16px"
+    android:paddingBottom="14px">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="传感器"
+            android:textColor="@color/set_text_title"
+            android:textSize="28px"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tv_state"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12px"
+            android:text="未连接"
+            android:textColor="@color/sensor_state_off"
+            android:textSize="22px" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4px"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/tv_mac"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="00:00:00:00:00:00"
+            android:textColor="@color/set_text_sub"
+            android:textSize="20px" />
+
+        <ImageView
+            android:id="@+id/btn_del"
+            android:layout_width="48px"
+            android:layout_height="48px"
+            android:layout_marginStart="12px"
+            android:background="@drawable/bg_sensor_row"
+            android:contentDescription="删除传感器"
+            android:padding="8px"
+            android:src="@drawable/ic_delete"
+            android:tint="@color/set_text_sub" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_value"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6px"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:text="--"
+        android:textColor="@color/sensor_speed_text"
+        android:textSize="34px"
+        android:textStyle="bold" />
+</LinearLayout>

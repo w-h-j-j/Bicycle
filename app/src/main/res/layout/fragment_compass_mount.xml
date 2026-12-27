@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 指南针安装方向页（系统设置 → 传感器 → 指南针安装方向）：四档单选 + 底部说明卡片。
+         与其它单选页的差别只在行尾多一个姿态图标：选中档的标题变紫加粗，图标同步变紫（未选深灰），
+         颜色由 FragmentCompassMount 用 setImageTintList 切（ImageView 也不带 state_checked）。
+         横屏两档共用 ic_mount_landscape，左侧朝上那档靠 android:rotation="180" 镜像，不再另做图。
+         安装方向落库与指南针偏置补偿属业务。尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="指南针安装方向"
+                    android:src="@drawable/ic_mount"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="指南针安装方向"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ==================== 姿态单选 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="安装方向" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 竖屏正装：默认档 -->
+                    <LinearLayout
+                        android:id="@+id/opt_portrait"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_portrait"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_portrait_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="竖屏正装（默认）" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="0° · 屏幕竖直、顶部朝上" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_portrait"
+                            style="@style/MountIcon"
+                            android:contentDescription="竖屏正装"
+                            android:src="@drawable/ic_mount_portrait"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 横屏 · 右侧朝上：箭头指向右边 -->
+                    <LinearLayout
+                        android:id="@+id/opt_right_up"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_right_up"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_right_up_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="横屏 · 右侧朝上" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="90° · 屏幕横放、顶部朝右" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_right_up"
+                            style="@style/MountIcon"
+                            android:contentDescription="横屏，右侧朝上"
+                            android:src="@drawable/ic_mount_landscape"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 倒置安装：屏幕竖直、顶部朝下 -->
+                    <LinearLayout
+                        android:id="@+id/opt_inverted"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_inverted"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_inverted_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="倒置安装" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="180° · 屏幕竖直、顶部朝下" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_inverted"
+                            style="@style/MountIcon"
+                            android:contentDescription="倒置安装"
+                            android:src="@drawable/ic_mount_rotate"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 横屏 · 左侧朝上：同一张图转 180°，箭头指向左边 -->
+                    <LinearLayout
+                        android:id="@+id/opt_left_up"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_left_up"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_left_up_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="横屏 · 左侧朝上" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="270° · 屏幕横放、顶部朝左" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:id="@+id/iv_left_up"
+                            style="@style/MountIcon"
+                            android:contentDescription="横屏，左侧朝上"
+                            android:rotation="180"
+                            android:src="@drawable/ic_mount_landscape"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 安装说明 ==================== -->
+                <LinearLayout style="@style/SleepDescCard">
+
+                    <TextView
+                        style="@style/SleepDescTitle"
+                        android:text="安装说明" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="根据设备实际安装姿态选择，校正因安装偏差导致的读数错误。" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

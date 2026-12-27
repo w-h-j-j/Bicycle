@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 亮度条滑块：紫色实心圆，尺寸与截图一致（约 18dp） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/set_seek_thumb" />
+    <size
+        android:width="24px"
+        android:height="24px" />
+</shape>

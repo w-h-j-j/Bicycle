@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 菜单2（FragmentMenu2）专用色值：全部按 480x800 @280dpi 设计稿取色，
+     与设置页的 set_ 前缀分开，避免跨页面包同名冲突。 -->
+<resources>
+    <!-- 页面底色（设计稿取色 #FEF7FF） -->
+    <color name="menu2_page_bg">#FEF7FF</color>
+    <!-- 卡片底色 -->
+    <color name="menu2_card_bg">#EDE6EE</color>
+    <!-- 图标着色：比文字浅一档 -->
+    <color name="menu2_icon">#49454E</color>
+    <!-- 卡片标题文字色 -->
+    <color name="menu2_label">#1D1B20</color>
+    <!-- 底部状态栏：设计稿是半透明浅灰（叠在卡片上呈 #E1E0E1、叠在白底上呈 #E4E3E4，
+         反解得 82% 不透明度 + #DEDEDF），故带 alpha 通道，列表可从栏下滑过 -->
+    <color name="menu2_bar">#D2DEDEDF</color>
+    <!-- 底部栏图标色（返回箭头 / 对勾） -->
+    <color name="menu2_bar_icon">#1E1E1E</color>
+    <!-- 角标小红点 -->
+    <color name="menu2_dot">#E53935</color>
+</resources>

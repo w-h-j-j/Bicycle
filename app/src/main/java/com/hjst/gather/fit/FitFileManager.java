@@ -42,9 +42,7 @@ import com.garmin.fit.SessionMesg;
 import com.garmin.fit.SessionMesgListener;
 import com.garmin.fit.SessionTrigger;
 import com.garmin.fit.SourceType;
-import com.garmin.fit.Sport;
 import com.garmin.fit.SportMesg;
-import com.garmin.fit.SubSport;
 import com.garmin.fit.TimestampCorrelationMesg;
 import com.garmin.fit.UserProfileMesg;
 import com.garmin.fit.ZonesTargetMesg;
@@ -57,7 +55,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.text.SimpleDateFormat;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Date;
@@ -76,8 +73,9 @@ import java.util.concurrent.RejectedExecutionException;
  * <ul>
  *   <li><b>存储</b>：SDK 的 {@link FileEncoder} 只接受 {@link File}，无法直接写分区存储下的公共目录，
  *       因此录制期先写应用私有目录（免权限），结束时再复制到系统 {@code Download/fit}；</li>
- *   <li><b>统计</b>：SDK 只按字段原样写入，不计算汇总。lap / session 的均值、极值、累计爬升、
- *       NP 与 TSS 由本类累加后回填，否则平台读到的汇总全为空；</li>
+ *   <li><b>统计</b>：SDK 只按字段原样写入，本类同样不做任何汇总计算。lap / session 的均值、极值、
+ *       爬升、NP、TSS、卡路里全部由业务层算好，以组装好的 {@link LapMesg} / {@link SessionMesg}
+ *       传入后原样落盘；不传则该文件没有对应汇总；</li>
  *   <li><b>线程</b>：所有文件 IO 串行在单线程执行，保证 record 时序与收尾顺序，回调统一切回主线程。</li>
  * </ul>
  *
@@ -90,7 +88,9 @@ import java.util.concurrent.RejectedExecutionException;
  * r.setSpeed(8.3f);                              // m/s，物理单位，SDK 自行换算 scale
  * r.setHeartRate((short) 142);
  * fit.appendRecord(r);
- * fit.stopRecording();
+ * LapMesg lap = buildLapFromBusinessStats();     // 圈汇总由业务层计算
+ * fit.markLap(lap);
+ * fit.stopRecording(finalLap, session);          // 末圈与会话汇总同样外部传入，null = 不写
  * }</pre>
  *
  * <p>页面销毁时务必 {@code setListener(null)}，否则单例会持有已销毁的页面。
@@ -102,11 +102,6 @@ public class FitFileManager {
     private static final String DIR_NAME = "fit";
     private static final String EXT = ".fit";
     private static final String MIME_TYPE = "application/octet-stream";
-    /** NP 的滚动平均窗口：30 秒（按每秒一条 record 计） */
-    private static final int NP_WINDOW = 30;
-    /** 人体做功效率，用于由机械功估算卡路里 */
-    private static final double HUMAN_EFFICIENCY = 0.24;
-    private static final double JOULES_PER_KCAL = 4184.0;
 
     @SuppressWarnings("StaticFieldLeak")
     private static volatile FitFileManager instance;
@@ -126,10 +121,9 @@ public class FitFileManager {
     private volatile boolean recording;
     private FileEncoder encoder;
     private File workFile;
-    private String currentName;
+    /** io 线程写、getCurrentFileName() 任意线程读，须 volatile */
+    private volatile String currentName;
     private long startMillis;
-    private int lapIntervalSeconds = 300;
-    private Integer ftp;
     private int lapIndex;
     private long lastFitSeconds;
     private int recordCount;
@@ -149,8 +143,6 @@ public class FitFileManager {
     private volatile GpsMetadataMesg gpsMetadata;
     /** 设备时钟与系统时钟对齐记录 */
     private volatile TimestampCorrelationMesg timestampCorrelation;
-    private Stats lapStats = new Stats();
-    private Stats sessionStats = new Stats();
 
     private FitFileManager(Context context) {
         // 只留 applicationContext，避免单例拖住 Activity
@@ -174,8 +166,15 @@ public class FitFileManager {
         /** 每条 record 落盘后触发 */
         void onRecordAppended(int recordCount, RecordMesg record);
 
-        /** 收尾完成且已复制到公共目录；{@code file} 为回读解析的结果 */
-        void onRecordingStopped(String fileName, FitFile file);
+        /**
+         * 收尾完成且已复制到公共目录；{@code file} 为回读解析的结果。
+         *
+         * <p>{@code savedFile} 指向公共目录的真实落点 Download/fit/文件名：
+         * 10+ 虽经 MediaStore 写入，但物理路径不变且为本应用创建，
+         * 可直接 {@code getAbsolutePath()} 查看或 File 流读取；
+         * content:// 地址仍可从 {@code file.getLocation()} 取。
+         */
+        void onRecordingStopped(File savedFile, FitFile file);
 
         void onFilesListed(List<FitFileInfo> files);
 
@@ -319,16 +318,6 @@ public class FitFileManager {
         return currentName;
     }
 
-    /** 自动分圈间隔（秒），默认 300；传 0 表示只手动分圈。须在 startRecording 前设置。 */
-    public void setLapInterval(int seconds) {
-        this.lapIntervalSeconds = Math.max(0, seconds);
-    }
-
-    /** 阈值功率（瓦）。不设则 session 不含 TSS，其余统计不受影响。 */
-    public void setFtp(@Nullable Integer ftp) {
-        this.ftp = ftp;
-    }
-
     /**
      * 预登记 ANT+ 传感器，startRecording 时写入文件。不登记也能正常记录，
      * 登记后平台能显示数据来源设备。
@@ -422,10 +411,6 @@ public class FitFileManager {
                 lapIndex = 0;
                 recordCount = 0;
                 lastFitSeconds = 0;
-                lapStats = new Stats();
-                sessionStats = new Stats();
-                lapStats.reset(startMillis);
-                sessionStats.reset(startMillis);
 
                 writeHeader(startMillis);
                 recording = true;
@@ -436,12 +421,16 @@ public class FitFileManager {
                     FitListener l = listener;
                     if (l != null) {
                         l.onRecordingStarted(name, location);
+                    } else {
+                        XLog.tag(TAG).w("listener 未注册，丢弃 onRecordingStarted: " + name);
                     }
                 });
             } catch (Exception e) {
                 XLog.tag(TAG).e("start failed: " + e);
                 closeQuietly();
                 recording = false;
+                // 失败要把占用的名字退回，否则 getCurrentFileName() 停在不存在记录的文件名上
+                currentName = null;
                 postError("start", describe(e));
             }
         });
@@ -469,24 +458,15 @@ public class FitFileManager {
                 encoder.write(snapshot);
                 recordCount++;
 
-                long millis = toMillis(snapshot.getTimestamp());
-                lapStats.accept(snapshot, millis);
-                sessionStats.accept(snapshot, millis);
-
-                int count = recordCount;
-                post(() -> {
-                    FitListener l = listener;
-                    if (l != null) {
-                        l.onRecordAppended(count, snapshot);
-                    } else {
-                        XLog.tag(TAG).w("listener 未注册，丢弃 onRecordAppended 回调");
-                    }
-                });
-
-                // 自动分圈：距本圈开始已满间隔就切圈
-                if (lapIntervalSeconds > 0
-                        && millis - lapStats.startMillis >= lapIntervalSeconds * 1000L) {
-                    writeLap(LapTrigger.TIME);
+                // listener 未注册时直接跳过投递，省掉每秒一次的 Runnable 构建与主线程消息
+                if (listener != null) {
+                    int count = recordCount;
+                    post(() -> {
+                        FitListener l = listener;
+                        if (l != null) {
+                            l.onRecordAppended(count, snapshot);
+                        }
+                    });
                 }
             } catch (Exception e) {
                 XLog.tag(TAG).e("append failed: " + e);
@@ -495,14 +475,22 @@ public class FitFileManager {
         });
     }
 
-    /** 手动分圈。 */
-    public void markLap() {
+    /**
+     * 手动分圈：写入业务层算好的圈汇总。本类不做统计，未填的字段（均值 / 爬升等）
+     * 在文件里就是缺失。messageIndex / timestamp / lapTrigger 未填时由本类补结构字段。
+     */
+    public void markLap(@Nullable LapMesg lap) {
+        if (lap == null) {
+            return;
+        }
+        // 可变对象在调用线程快照，理由同 appendRecord
+        final LapMesg snapshot = new LapMesg(lap);
         submit("lap", () -> {
             if (!recording || encoder == null) {
                 return;
             }
             try {
-                writeLap(LapTrigger.MANUAL);
+                writeLap(snapshot, LapTrigger.MANUAL);
             } catch (Exception e) {
                 XLog.tag(TAG).e("markLap failed: " + e);
                 postError("lap", describe(e));
@@ -510,8 +498,21 @@ public class FitFileManager {
         });
     }
 
-    /** 结束记录：写末圈 / session / activity，关闭编码器，复制到公共目录并回读。 */
+    /** 结束记录（不带汇总的应急收尾，如页面销毁）：只补事件与 activity，无 lap / session。 */
     public void stopRecording() {
+        stopRecording(null, null);
+    }
+
+    /**
+     * 结束记录：写末圈 / session / activity，关闭编码器，复制到公共目录并回读。
+     *
+     * @param lastLap 末圈汇总（业务层算好）；传 null 不写末圈（上一圈后无新数据时应传 null）
+     * @param session 全程汇总（业务层算好）；传 null 则文件无 session，平台不显示汇总
+     */
+    public void stopRecording(@Nullable LapMesg lastLap, @Nullable SessionMesg session) {
+        // 可变对象在调用线程快照，理由同 appendRecord
+        final LapMesg lapSnapshot = lastLap == null ? null : new LapMesg(lastLap);
+        final SessionMesg sessionSnapshot = session == null ? null : new SessionMesg(session);
         submit("stop", () -> {
             if (!recording) {
                 postError("stop", "当前没有在记录");
@@ -522,13 +523,31 @@ public class FitFileManager {
             try {
                 long endMillis = System.currentTimeMillis();
                 writeEvent(EventType.STOP_ALL, endMillis);
-                writeLap(LapTrigger.SESSION_END);
-                writeSession(endMillis);
-                writeActivity(endMillis);
+                if (lapSnapshot != null) {
+                    writeLap(lapSnapshot, LapTrigger.SESSION_END);
+                } else if (recordCount > 0) {
+                    XLog.tag(TAG).w("未传末圈汇总，文件缺最后一圈");
+                }
+                if (sessionSnapshot != null) {
+                    writeSession(sessionSnapshot, endMillis);
+                } else {
+                    XLog.tag(TAG).w("未传 session 汇总，文件无平台摘要");
+                }
+                writeActivity(endMillis, sessionSnapshot);
                 encoder.close();
                 encoder = null;
 
-                String location = publish(workFile, name);
+                String location;
+                try {
+                    location = publish(workFile, name);
+                } catch (IOException pubErr) {
+                    // 数据已完整落盘，只是发布失败：保留临时文件供事后找回，
+                    // 绝不能走 closeQuietly 删掉，否则整场骑行丢失
+                    XLog.tag(TAG).e("publish failed, work file kept: " + workFile + " " + pubErr);
+                    postError("stop", "保存到 Download/fit 失败，数据已保留在临时文件 "
+                            + workFile.getAbsolutePath() + "：" + describe(pubErr));
+                    return;
+                }
                 long size = workFile.length();
                 // 临时文件已复制到公共目录，删除避免堆积
                 if (!workFile.delete()) {
@@ -537,12 +556,18 @@ public class FitFileManager {
 
                 FitFile file = readAndParse(name, location);
                 file.fileSize = size;
+                // 公共目录真实落点：10+ 经 MediaStore 写入但物理路径仍是 Download/fit/文件名
+                //（名字在 resolveUniqueName 已保唯一），交给调用方查路径 / 直读
+                final File savedFile = new File(publicDir(), name);
                 XLog.tag(TAG).i("stop recording: " + name + " -> " + location
+                        + " (" + savedFile.getAbsolutePath() + ")"
                         + ", records=" + recordCount + ", bytes=" + size);
                 post(() -> {
                     FitListener l = listener;
                     if (l != null) {
-                        l.onRecordingStopped(name, file);
+                        l.onRecordingStopped(savedFile, file);
+                    } else {
+                        XLog.tag(TAG).w("listener 未注册，丢弃 onRecordingStopped: " + name);
                     }
                 });
             } catch (Exception e) {
@@ -568,6 +593,8 @@ public class FitFileManager {
                     FitListener l = listener;
                     if (l != null) {
                         l.onFilesListed(files);
+                    } else {
+                        XLog.tag(TAG).w("listener 未注册，丢弃 onFilesListed(" + files.size() + " 项)");
                     }
                 });
             } catch (Exception e) {
@@ -579,6 +606,10 @@ public class FitFileManager {
 
     /** 读取并解析指定文件。 */
     public void readFile(String fileName) {
+        if (!isSafeName(fileName)) {
+            postError("read", "非法文件名: " + fileName);
+            return;
+        }
         submit("read", () -> {
             try {
                 FitFile file = readAndParse(fileName, resolveLocation(fileName));
@@ -586,6 +617,8 @@ public class FitFileManager {
                     FitListener l = listener;
                     if (l != null) {
                         l.onFileRead(file);
+                    } else {
+                        XLog.tag(TAG).w("listener 未注册，丢弃 onFileRead: " + fileName);
                     }
                 });
             } catch (Exception e) {
@@ -597,6 +630,10 @@ public class FitFileManager {
 
     /** 删除指定文件。 */
     public void deleteFile(String fileName) {
+        if (!isSafeName(fileName)) {
+            postError("delete", "非法文件名: " + fileName);
+            return;
+        }
         submit("delete", () -> {
             try {
                 boolean deleted;
@@ -614,6 +651,8 @@ public class FitFileManager {
                     FitListener l = listener;
                     if (l != null) {
                         l.onFileDeleted(fileName);
+                    } else {
+                        XLog.tag(TAG).w("listener 未注册，丢弃 onFileDeleted: " + fileName);
                     }
                 });
             } catch (Exception e) {
@@ -713,93 +752,60 @@ public class FitFileManager {
         encoder.write(event);
     }
 
-    /** 切圈：写出本圈汇总，并把下一圈的基线推到当前累计值。 */
-    private void writeLap(LapTrigger trigger) throws IOException {
-        long endMillis = lapStats.endMillis > 0 ? lapStats.endMillis : System.currentTimeMillis();
-        LapMesg lap = new LapMesg();
-        lap.setMessageIndex(lapIndex);
-        lap.setTimestamp(toDateTime(endMillis));
-        lap.setStartTime(toDateTime(lapStats.startMillis));
-        lap.setTotalElapsedTime(elapsed(lapStats));
-        lap.setTotalTimerTime(elapsed(lapStats));
-        lap.setTotalDistance(lapStats.distance());
-        lap.setTotalCycles(lapStats.cycles());
-        lap.setTotalWork(lapStats.work());
-        lap.setTotalCalories(lapStats.calories());
-        lap.setAvgSpeed(lapStats.avgSpeed());
-        lap.setMaxSpeed(lapStats.maxSpeed());
-        lap.setAvgHeartRate(lapStats.avgHeartRate());
-        lap.setMaxHeartRate(lapStats.maxHeartRate());
-        lap.setAvgCadence(lapStats.avgCadence());
-        lap.setMaxCadence(lapStats.maxCadence());
-        lap.setAvgPower(lapStats.avgPower());
-        lap.setMaxPower(lapStats.maxPower());
-        lap.setTotalAscent(lapStats.ascent());
-        lap.setTotalDescent(lapStats.descent());
-        lap.setNormalizedPower(lapStats.normalizedPower());
-        lap.setStartPositionLat(lapStats.startLat);
-        lap.setStartPositionLong(lapStats.startLon);
-        lap.setEndPositionLat(lapStats.endLat);
-        lap.setEndPositionLong(lapStats.endLon);
-        lap.setLapTrigger(trigger);
-        lap.setSport(Sport.CYCLING);
-        lap.setSubSport(SubSport.ROAD);
-        lap.setEventGroup((short) 0);
+    /** 切圈落盘：汇总数据全部由业务层算好，本方法只补结构字段（消息号 / 时间 / 触发类型）。 */
+    private void writeLap(LapMesg lap, LapTrigger defaultTrigger) throws IOException {
+        if (lap.getMessageIndex() == null) {
+            lap.setMessageIndex(lapIndex);
+        }
+        if (lap.getStartTime() == null) {
+            lap.setStartTime(toDateTime(startMillis));
+        }
+        if (lap.getTimestamp() == null) {
+            lap.setTimestamp(toDateTime(System.currentTimeMillis()));
+        }
+        if (lap.getLapTrigger() == null) {
+            lap.setLapTrigger(defaultTrigger);
+        }
+        if (lap.getEventGroup() == null) {
+            lap.setEventGroup((short) 0);
+        }
         encoder.write(lap);
-
         lapIndex++;
-        // record 里的 distance / total_cycles / accumulated_power 都是全程累计值，
-        // 而 lap 要的是本圈增量，故把下一圈的基线推到当前累计值
-        double nextDistance = lapStats.lastDistance;
-        long nextCycles = lapStats.lastCycles;
-        long nextWork = lapStats.lastWork;
-        long nextStart = endMillis;
-        lapStats.reset(nextStart);
-        lapStats.baselineDistance = nextDistance;
-        lapStats.baselineCycles = nextCycles;
-        lapStats.baselineWork = nextWork;
     }
 
-    private void writeSession(long endMillis) throws IOException {
-        SessionMesg session = new SessionMesg();
-        session.setMessageIndex(0);
-        session.setTimestamp(toDateTime(endMillis));
-        session.setStartTime(toDateTime(sessionStats.startMillis));
-        session.setTotalElapsedTime(elapsed(sessionStats));
-        session.setTotalTimerTime(elapsed(sessionStats));
-        session.setTotalDistance(sessionStats.distance());
-        session.setTotalCycles(sessionStats.cycles());
-        session.setTotalWork(sessionStats.work());
-        session.setTotalCalories(sessionStats.calories());
-        session.setAvgSpeed(sessionStats.avgSpeed());
-        session.setMaxSpeed(sessionStats.maxSpeed());
-        session.setAvgHeartRate(sessionStats.avgHeartRate());
-        session.setMaxHeartRate(sessionStats.maxHeartRate());
-        session.setAvgCadence(sessionStats.avgCadence());
-        session.setMaxCadence(sessionStats.maxCadence());
-        session.setAvgPower(sessionStats.avgPower());
-        session.setMaxPower(sessionStats.maxPower());
-        session.setTotalAscent(sessionStats.ascent());
-        session.setTotalDescent(sessionStats.descent());
-        session.setNormalizedPower(sessionStats.normalizedPower());
-        session.setTrainingStressScore(trainingStressScore(sessionStats));
-        session.setStartPositionLat(sessionStats.startLat);
-        session.setStartPositionLong(sessionStats.startLon);
-        session.setEndPositionLat(sessionStats.endLat);
-        session.setEndPositionLong(sessionStats.endLon);
-        session.setSport(Sport.CYCLING);
-        session.setSubSport(SubSport.ROAD);
-        session.setTrigger(SessionTrigger.ACTIVITY_END);
-        session.setFirstLapIndex(0);
-        session.setNumLaps(lapIndex);
-        session.setEventGroup((short) 0);
+    /** 会话落盘：汇总由业务层算好，本方法只补结构字段（消息号 / 圈数 / 时间 / 触发）。 */
+    private void writeSession(SessionMesg session, long endMillis) throws IOException {
+        if (session.getMessageIndex() == null) {
+            session.setMessageIndex(0);
+        }
+        if (session.getStartTime() == null) {
+            session.setStartTime(toDateTime(startMillis));
+        }
+        if (session.getTimestamp() == null) {
+            session.setTimestamp(toDateTime(endMillis));
+        }
+        if (session.getNumLaps() == null) {
+            session.setNumLaps(lapIndex);
+        }
+        if (session.getFirstLapIndex() == null) {
+            session.setFirstLapIndex(0);
+        }
+        if (session.getTrigger() == null) {
+            session.setTrigger(SessionTrigger.ACTIVITY_END);
+        }
+        if (session.getEventGroup() == null) {
+            session.setEventGroup((short) 0);
+        }
         encoder.write(session);
     }
 
-    private void writeActivity(long endMillis) throws IOException {
+    private void writeActivity(long endMillis, @Nullable SessionMesg session) throws IOException {
         ActivityMesg activity = new ActivityMesg();
         activity.setTimestamp(toDateTime(endMillis));
-        activity.setTotalTimerTime(elapsed(sessionStats));
+        // activity 时长直接复用外部传入的 session 计时；未传 session 时退回墙钟差
+        Float timer = session == null ? null : session.getTotalTimerTime();
+        activity.setTotalTimerTime(timer != null ? timer
+                : (float) Math.max(0, (endMillis - startMillis) / 1000.0));
         activity.setNumSessions(1);
         activity.setType(Activity.MANUAL);
         activity.setEvent(Event.ACTIVITY);
@@ -816,7 +822,10 @@ public class FitFileManager {
     private void clampTimestamp(RecordMesg record) {
         DateTime ts = record.getTimestamp();
         if (ts == null) {
-            record.setTimestamp(new DateTime(Math.max(1, lastFitSeconds)));
+            // 缺时间戳兜底用当前时间（而非 FIT 纪元），且不早于上一条
+            long nowSeconds = (System.currentTimeMillis() - DateTime.OFFSET) / 1000;
+            lastFitSeconds = Math.max(nowSeconds, lastFitSeconds);
+            record.setTimestamp(new DateTime(lastFitSeconds));
             return;
         }
         long seconds = ts.getTimestamp();
@@ -825,248 +834,6 @@ public class FitFileManager {
             record.setTimestamp(new DateTime(lastFitSeconds));
         } else {
             lastFitSeconds = seconds;
-        }
-    }
-
-    // ==================== 统计 ====================
-
-    private static Float elapsed(Stats s) {
-        return (float) Math.max(0, (s.endMillis - s.startMillis) / 1000.0);
-    }
-
-    private Float trainingStressScore(Stats s) {
-        if (ftp == null || ftp <= 0) {
-            return null;
-        }
-        Integer np = s.normalizedPower();
-        if (np == null || np <= 0) {
-            return null;
-        }
-        double hours = Math.max(0, (s.endMillis - s.startMillis) / 3600000.0);
-        double intensity = np / (double) ftp;
-        return (float) (hours * intensity * intensity * 100);
-    }
-
-    /**
-     * 汇总累加器。lap 与 session 各持一份，区别只在基线：
-     * session 的基线恒为 0，lap 的基线是上一圈结束时的累计值。
-     */
-    private static final class Stats {
-        long startMillis;
-        long endMillis;
-        int count;
-        double sumSpeed;
-        double maxSpeed;
-        int nSpeed;
-        long sumHr;
-        int maxHr;
-        int nHr;
-        long sumCadence;
-        int maxCadence;
-        int nCadence;
-        long sumPower;
-        int maxPower;
-        int nPower;
-        double ascent;
-        double descent;
-        Double prevAltitude;
-        Integer startLat;
-        Integer startLon;
-        Integer endLat;
-        Integer endLon;
-        // 累计量：record 里是全程累计值，输出时要减基线
-        double lastDistance;
-        long lastCycles;
-        long lastWork;
-        double baselineDistance;
-        long baselineCycles;
-        long baselineWork;
-        final ArrayDeque<Integer> powerWindow = new ArrayDeque<>();
-        double npFourthPowerSum;
-        int npSampleCount;
-
-        void reset(long startMillis) {
-            this.startMillis = startMillis;
-            this.endMillis = startMillis;
-            count = 0;
-            sumSpeed = 0;
-            maxSpeed = 0;
-            nSpeed = 0;
-            sumHr = 0;
-            maxHr = 0;
-            nHr = 0;
-            sumCadence = 0;
-            maxCadence = 0;
-            nCadence = 0;
-            sumPower = 0;
-            maxPower = 0;
-            nPower = 0;
-            ascent = 0;
-            descent = 0;
-            prevAltitude = null;
-            startLat = null;
-            startLon = null;
-            endLat = null;
-            endLon = null;
-            lastDistance = 0;
-            lastCycles = 0;
-            lastWork = 0;
-            powerWindow.clear();
-            npFourthPowerSum = 0;
-            npSampleCount = 0;
-        }
-
-        void accept(RecordMesg r, long millis) {
-            count++;
-            endMillis = Math.max(endMillis, millis);
-
-            Float speed = r.getSpeed();
-            if (speed != null) {
-                sumSpeed += speed;
-                nSpeed++;
-                maxSpeed = Math.max(maxSpeed, speed);
-            }
-            Short hr = r.getHeartRate();
-            if (hr != null) {
-                sumHr += hr;
-                nHr++;
-                maxHr = Math.max(maxHr, hr);
-            }
-            Short cadence = r.getCadence();
-            if (cadence != null) {
-                sumCadence += cadence;
-                nCadence++;
-                maxCadence = Math.max(maxCadence, cadence);
-            }
-            Integer power = r.getPower();
-            if (power != null) {
-                sumPower += power;
-                nPower++;
-                maxPower = Math.max(maxPower, power);
-                acceptPowerForNp(power);
-            }
-            Float altitude = r.getAltitude();
-            if (altitude != null) {
-                if (prevAltitude != null) {
-                    double delta = altitude - prevAltitude;
-                    if (delta > 0) {
-                        ascent += delta;
-                    } else {
-                        descent -= delta;
-                    }
-                }
-                prevAltitude = (double) altitude;
-            }
-            Integer lat = r.getPositionLat();
-            Integer lon = r.getPositionLong();
-            if (lat != null && lon != null) {
-                if (startLat == null) {
-                    startLat = lat;
-                    startLon = lon;
-                }
-                endLat = lat;
-                endLon = lon;
-            }
-            Float distance = r.getDistance();
-            if (distance != null) {
-                lastDistance = Math.max(lastDistance, distance);
-            }
-            Long cycles = r.getTotalCycles();
-            if (cycles != null) {
-                lastCycles = Math.max(lastCycles, cycles);
-            }
-            Long work = r.getAccumulatedPower();
-            if (work != null) {
-                lastWork = Math.max(lastWork, work);
-            }
-        }
-
-        /** NP = 30 秒滚动平均功率的四次方均值再开四次方。 */
-        private void acceptPowerForNp(int power) {
-            powerWindow.addLast(power);
-            if (powerWindow.size() > NP_WINDOW) {
-                powerWindow.removeFirst();
-            }
-            if (powerWindow.size() < NP_WINDOW) {
-                return;
-            }
-            double avg = 0;
-            for (int p : powerWindow) {
-                avg += p;
-            }
-            avg /= NP_WINDOW;
-            npFourthPowerSum += Math.pow(avg, 4);
-            npSampleCount++;
-        }
-
-        Float distance() {
-            double v = lastDistance - baselineDistance;
-            return v > 0 ? (float) v : 0f;
-        }
-
-        Long cycles() {
-            long v = lastCycles - baselineCycles;
-            return v > 0 ? v : 0L;
-        }
-
-        Long work() {
-            long v = lastWork - baselineWork;
-            return v > 0 ? v : 0L;
-        }
-
-        Integer calories() {
-            long work = lastWork - baselineWork;
-            if (work <= 0) {
-                return 0;
-            }
-            return (int) (work / JOULES_PER_KCAL / HUMAN_EFFICIENCY);
-        }
-
-        Float avgSpeed() {
-            return nSpeed == 0 ? null : (float) (sumSpeed / nSpeed);
-        }
-
-        Float maxSpeed() {
-            return nSpeed == 0 ? null : (float) maxSpeed;
-        }
-
-        Short avgHeartRate() {
-            return nHr == 0 ? null : (short) (sumHr / nHr);
-        }
-
-        Short maxHeartRate() {
-            return nHr == 0 ? null : (short) maxHr;
-        }
-
-        Short avgCadence() {
-            return nCadence == 0 ? null : (short) (sumCadence / nCadence);
-        }
-
-        Short maxCadence() {
-            return nCadence == 0 ? null : (short) maxCadence;
-        }
-
-        Integer avgPower() {
-            return nPower == 0 ? null : (int) (sumPower / nPower);
-        }
-
-        Integer maxPower() {
-            return nPower == 0 ? null : maxPower;
-        }
-
-        Integer ascent() {
-            return (int) Math.round(ascent);
-        }
-
-        Integer descent() {
-            return (int) Math.round(descent);
-        }
-
-        Integer normalizedPower() {
-            if (npSampleCount == 0) {
-                return null;
-            }
-            return (int) Math.round(Math.pow(npFourthPowerSum / npSampleCount, 0.25));
         }
     }
 
@@ -1222,9 +989,13 @@ public class FitFileManager {
         return new File(publicDir(), name).getAbsolutePath();
     }
 
-    private InputStream openInput(String name) throws IOException {
+    /**
+     * 打开文件输入流。location 是调用方已解析好的地址（Uri 字符串或绝对路径），
+     * 传入可省一次 MediaStore 查询；为 null 时回退按文件名查库。
+     */
+    private InputStream openInput(String name, @Nullable String location) throws IOException {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            Uri uri = findUri(name);
+            Uri uri = location == null ? findUri(name) : Uri.parse(location);
             if (uri == null) {
                 throw new FileNotFoundException("文件不存在: " + name);
             }
@@ -1234,7 +1005,8 @@ public class FitFileManager {
             }
             return in;
         }
-        return new FileInputStream(new File(publicDir(), name));
+        File f = location == null ? new File(publicDir(), name) : new File(location);
+        return new FileInputStream(f);
     }
 
     // ==================== 解析 ====================
@@ -1251,14 +1023,14 @@ public class FitFileManager {
         broadcaster.addListener((ActivityMesgListener) mesg -> { /* activity 消息本类不额外保留 */ });
 
         // 必须用双参数 read(in, broadcaster)：单参数 read(in) 不会触发任何监听器
-        try (InputStream in = openInput(name)) {
+        try (InputStream in = openInput(name, location)) {
             boolean ok = decode.read(in, broadcaster);
             XLog.tag(TAG).d("decode " + name + " ok=" + ok + ", records=" + file.records.size()
                     + ", laps=" + file.laps.size());
         }
 
         // CRC 校验要重新打开流：checkFileIntegrity 会把流读到末尾
-        try (InputStream in = openInput(name)) {
+        try (InputStream in = openInput(name, location)) {
             file.crcValid = decode.checkFileIntegrity(in);
         }
         return file;
@@ -1274,15 +1046,23 @@ public class FitFileManager {
         } else if (!base.endsWith(EXT)) {
             base = base + EXT;
         }
+        // 过滤路径分隔符与文件系统保留字符：防 ../ 穿越公共目录，也防 MediaStore DISPLAY_NAME 写入失败
+        base = base.replaceAll("[/\\\\:*?\"<>|]", "_");
+        String stem = base.substring(0, base.length() - EXT.length());
         String name = base;
         int suffix = 1;
         while (nameExists(name)) {
-            String stem = base.substring(0, base.length() - EXT.length());
             name = stem + "_" + suffix + EXT;
             suffix++;
         }
         currentName = name;
         return name;
+    }
+
+    /** 只接受纯文件名：含路径分隔符或 ".." 可能逃出 Download/fit 目录 */
+    private static boolean isSafeName(String name) {
+        return name != null && !name.isEmpty() && !name.contains("/")
+                && !name.contains("\\") && !name.contains("..");
     }
 
     private boolean nameExists(String name) {
@@ -1300,10 +1080,6 @@ public class FitFileManager {
      */
     private static DateTime toDateTime(long millis) {
         return new DateTime(new Date(millis));
-    }
-
-    private static long toMillis(@Nullable DateTime time) {
-        return time == null ? System.currentTimeMillis() : time.getTimestamp() * 1000L + DateTime.OFFSET;
     }
 
     private void closeQuietly() {

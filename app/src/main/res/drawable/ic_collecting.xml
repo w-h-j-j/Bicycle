@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 「正在采集」状态图标：与 ic_check_circle 同一造型，但只有一条 evenOdd 路径。
+     ic_check_circle 把蓝底、白勾两种颜色写死在 fillColor 里，一旦 setImageTintList 整张会被刷成同色（实心圆），
+     需要跟着状态换色的地方一律用这张。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF212121"
+        android:fillType="evenOdd"
+        android:pathData="M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM10.6,16.6l-4.2,-4.2 1.4,-1.4 2.8,2.8 5.6,-5.6 1.4,1.4 -7,7z" />
+</vector>

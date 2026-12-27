@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 海拔输入弹窗（海拔校准页 → 选手动 → 点「输入海拔」）：
+         标题 + 「数值 单位」一行 + 横向滑条 + 右下取消/确定。
+         数值由 FragmentAltitude 随滑条实时刷新（-500.0 ~ 2500.0，一位小数），单位固定在右侧。
+         外壳复用 bg_settings_dialog 与 SettingsDialogTitle，和「切换连接？」同一套圆角底与字号；
+         取消是文字钮（SettingsDialogButton），确定是实心紫钮（AltitudeDialogConfirm），与截图一致。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="34px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            style="@style/SettingsDialogTitle"
+            android:text="输入海拔高度（米）" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="34px"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/tv_altitude_value"
+                style="@style/AltitudeDialogValue"
+                android:text="53.0" />
+
+            <TextView
+                style="@style/AltitudeDialogUnit"
+                android:text="m" />
+        </LinearLayout>
+
+        <SeekBar
+            android:id="@+id/sb_altitude"
+            style="@style/AltitudeDialogSeek" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="26px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_altitude_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_altitude_confirm"
+                style="@style/AltitudeDialogConfirm"
+                android:text="确定" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>

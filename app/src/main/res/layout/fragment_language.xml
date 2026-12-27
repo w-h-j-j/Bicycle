@@ -1,0 +1,490 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 选择语言页（系统设置 → 系统 → 语言）：12 种语言单选，选中项标题变紫加粗、圆点实心带白勾。
+         结构与颜色模式页同构，圆点/行/卡片全部复用现有件；每项第二行是该语言的英文名（截图如此），
+         English 自身即英文名所以没有第二行。切换语言后刷新界面文案属业务。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="选择语言"
+                    android:src="@drawable/ic_language"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="选择语言"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- 顶部提示：语言切换后要重刷界面 -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="更改语言后界面将自动刷新" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- English：本名即英文，无第二行 -->
+                    <LinearLayout
+                        android:id="@+id/opt_en"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_en"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_en_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="English" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Deutsch -->
+                    <LinearLayout
+                        android:id="@+id/opt_de"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_de"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_de_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Deutsch" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="German" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Español -->
+                    <LinearLayout
+                        android:id="@+id/opt_es"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_es"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_es_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Español" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Spanish" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Français -->
+                    <LinearLayout
+                        android:id="@+id/opt_fr"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_fr"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_fr_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Français" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="French" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Italiano -->
+                    <LinearLayout
+                        android:id="@+id/opt_it"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_it"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_it_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Italiano" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Italian" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 日本語 -->
+                    <LinearLayout
+                        android:id="@+id/opt_ja"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_ja"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_ja_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="日本語" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Japanese" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 한국어 -->
+                    <LinearLayout
+                        android:id="@+id/opt_ko"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_ko"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_ko_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="한국어" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Korean" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Nederlands -->
+                    <LinearLayout
+                        android:id="@+id/opt_nl"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_nl"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_nl_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Nederlands" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Dutch" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Polski -->
+                    <LinearLayout
+                        android:id="@+id/opt_pl"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_pl"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_pl_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Polski" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Polish" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- Português -->
+                    <LinearLayout
+                        android:id="@+id/opt_pt"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_pt"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_pt_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="Português" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Portuguese" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 简体中文：截图中的当前语言 -->
+                    <LinearLayout
+                        android:id="@+id/opt_zh_cn"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_zh_cn"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_zh_cn_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="简体中文" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Chinese" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 繁體中文 -->
+                    <LinearLayout
+                        android:id="@+id/opt_zh_tw"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_zh_tw"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_zh_tw_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="繁體中文" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="Traditional Chinese" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

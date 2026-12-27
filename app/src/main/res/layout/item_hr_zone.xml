@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 心率区间单行：色块 + （区间名 + 百分比副标） + 范围值 + 右箭头。
+     由 FragmentHrZone 按当前模式 inflate 6 份填进 ll_hr_zones，色块颜色 / 名称 / 百分比 / 范围全部代码回填。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    style="@style/HrZoneRow">
+
+    <View
+        android:id="@+id/v_zone_square"
+        style="@style/HrZoneSquare" />
+
+    <LinearLayout style="@style/HrZoneTexts">
+
+        <TextView
+            android:id="@+id/tv_zone_name"
+            style="@style/HrZoneName"
+            android:text="恢复区间" />
+
+        <TextView
+            android:id="@+id/tv_zone_pct"
+            style="@style/HrZonePct"
+            android:text="(&lt;50%)" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/tv_zone_range"
+        style="@style/HrZoneRange"
+        android:text="&lt;95" />
+
+    <ImageView style="@style/SettingsRowChevron" />
+</LinearLayout>

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 单选列表项（dialog_pick_list 内，代码 inflate 追加）：圆环 +（规格名 / 周长值）两行。
+     整行可点选中，圆环本身不可点（走 radio_ring 两态图）；选中项标题加粗由代码切。 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/row_pick"
+    style="@style/PickRow">
+
+    <RadioButton
+        android:id="@+id/rb_pick"
+        style="@style/PickRadio" />
+
+    <LinearLayout style="@style/PickTexts">
+
+        <TextView
+            android:id="@+id/tv_pick_title"
+            style="@style/PickTitle"
+            android:text="700c × 25" />
+
+        <TextView
+            android:id="@+id/tv_pick_value"
+            style="@style/PickValue"
+            android:text="2105 mm" />
+    </LinearLayout>
+</LinearLayout>

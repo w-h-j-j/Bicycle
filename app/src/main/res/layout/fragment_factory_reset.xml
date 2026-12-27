@@ -1,0 +1,289 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 恢复出厂设置页（系统设置 → 系统 → 恢复出厂设置）：警示卡 + 九项清除清单 + 底部红色大按钮。
+         清单每行注册了点击（业务待接：单项清除），整页真正的「恢复出厂设置」只由底部按钮触发，
+         且必须二次确认 —— 确认弹窗与清除逻辑属业务，这里只留分支。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="恢复出厂设置"
+                    android:src="@drawable/ic_history"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="恢复出厂设置"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 不可撤销提示 ===== -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_warn_card"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingLeft="24px"
+                    android:paddingTop="26px"
+                    android:paddingRight="24px"
+                    android:paddingBottom="26px">
+
+                    <ImageView
+                        style="@style/WarnIcon"
+                        android:contentDescription="警告"
+                        android:src="@drawable/ic_warning" />
+
+                    <TextView
+                        style="@style/WarnText"
+                        android:text="恢复出厂设置将清除所有用户数据，此操作不可撤销。" />
+                </LinearLayout>
+
+                <!-- ===== 将被清除的内容清单 ===== -->
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 骑行记录 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_rides"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="删除所有历史骑行记录"
+                            android:src="@drawable/ic_history" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="删除所有历史骑行记录" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 离线地图 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_map"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="删除已下载的离线地图"
+                            android:src="@drawable/ic_map" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="删除已下载的离线地图" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- WiFi 缓存 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_wifi"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="清除WiFi连接缓存"
+                            android:src="@drawable/ic_wifi" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="清除WiFi连接缓存" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 传感器配对 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_sensor"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="清除传感器配对缓存"
+                            android:src="@drawable/ic_sensor" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="清除传感器配对缓存" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 自定义活动模式 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_activity"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="删除自定义活动模式"
+                            android:src="@drawable/ic_bike" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="删除自定义活动模式，预设模式恢复默认" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 我的资料 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_profile"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="我的资料恢复默认"
+                            android:src="@drawable/ic_person" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="&quot;我的资料&quot;恢复到默认值" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 收藏路线 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_routes"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="删除所有收藏路线"
+                            android:src="@drawable/ic_route" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="删除所有收藏路线" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 用户安装的应用 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_apps"
+                        style="@style/SettingsRow">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="删除所有用户安装的应用"
+                            android:src="@drawable/ic_apps" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="删除所有用户安装的应用" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 系统设置 -->
+                    <LinearLayout
+                        android:id="@+id/row_reset_system"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <ImageView
+                            style="@style/ResetRowIcon"
+                            android:contentDescription="系统设置恢复默认值"
+                            android:src="@drawable/ic_settings" />
+
+                        <TextView
+                            style="@style/ResetRowText"
+                            android:text="系统设置恢复默认值（时区除外）" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 执行恢复 ===== -->
+                <LinearLayout
+                    android:id="@+id/btn_factory_reset"
+                    style="@style/DangerButton"
+                    android:layout_marginTop="34px">
+
+                    <ImageView
+                        style="@style/DangerButtonIcon"
+                        android:contentDescription="恢复出厂设置"
+                        android:src="@drawable/ic_history" />
+
+                    <TextView
+                        style="@style/DangerButtonText"
+                        android:text="恢复出厂设置" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 休眠选项圆点选中态：紫色实心圆 + 居中白色对勾。
+     控件固定 44x44px，对勾四周各内缩 10px（即 24px 居中）。
+     走 background 而不是 android:button：button 图会被 AppCompat 的 buttonTint 整体着色
+     （选中态染成主题 colorControlActivated，连白色对勾一起同色化），background 不受影响。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size
+                android:width="44px"
+                android:height="44px" />
+            <solid android:color="@color/set_switch_on_track" />
+        </shape>
+    </item>
+    <item
+        android:bottom="10px"
+        android:left="10px"
+        android:right="10px"
+        android:top="10px"
+        android:drawable="@drawable/ic_radio_check" />
+</layer-list>

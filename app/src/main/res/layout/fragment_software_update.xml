@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 软件更新页（系统设置 → 系统 → 软件更新）：当前版本卡 + 检查状态卡。
+         状态卡的图标/标题/说明是同一组，随检查结果整体更换（见 FragmentSoftwareUpdate.applyState），
+         布局里放的是截图一的初始态。版本号 v3.2.13 先按截图写死，接上后由包信息回填。
+         尺寸一律 px 写死（按 480x800 采集器屏标定）。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="软件更新"
+                    android:src="@drawable/ic_smartphone_update"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="软件更新"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ===== 当前版本 ===== -->
+                <LinearLayout
+                    style="@style/SettingsRow"
+                    android:layout_marginTop="12px"
+                    android:background="@drawable/bg_settings_row_single">
+
+                    <FrameLayout
+                        android:layout_width="74px"
+                        android:layout_height="74px"
+                        android:background="@drawable/bg_settings_icon_tile">
+
+                        <ImageView
+                            android:layout_width="42px"
+                            android:layout_height="42px"
+                            android:layout_gravity="center"
+                            android:contentDescription="当前版本"
+                            android:src="@drawable/ic_smartphone"
+                            app:tint="@color/set_icon_tint" />
+                    </FrameLayout>
+
+                    <LinearLayout style="@style/SettingsRowTexts">
+
+                        <TextView
+                            style="@style/UpdateLabel"
+                            android:text="当前版本" />
+
+                        <TextView
+                            android:id="@+id/tv_version"
+                            style="@style/UpdateVersion"
+                            android:text="v3.2.13" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ===== 检查结果 + 检查按钮 ===== -->
+                <LinearLayout
+                    style="@style/SettingsCard"
+                    android:paddingLeft="24px"
+                    android:paddingTop="30px"
+                    android:paddingRight="24px"
+                    android:paddingBottom="30px">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:id="@+id/iv_state_icon"
+                            style="@style/UpdateStateIcon"
+                            android:contentDescription="检查状态"
+                            android:src="@drawable/ic_download_box" />
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                android:id="@+id/tv_state_title"
+                                style="@style/UpdateStateTitle"
+                                android:text="点击下方按钮检查更新" />
+
+                            <TextView
+                                android:id="@+id/tv_state_desc"
+                                style="@style/UpdateStateDesc"
+                                android:text="将连接服务器检查是否有新版本固件。" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/btn_check_update"
+                        style="@style/PrimaryButton"
+                        android:layout_marginTop="30px">
+
+                        <ImageView
+                            style="@style/PrimaryButtonIcon"
+                            android:contentDescription="检查更新"
+                            android:src="@drawable/ic_search" />
+
+                        <TextView
+                            style="@style/PrimaryButtonText"
+                            android:text="检查更新" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 自行车单选环·选中：青绿外圈 + 青绿实心点（layer-list，与 radio_ring_on 同思路，只是换色并放大到 44px） -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <size
+                android:width="44px"
+                android:height="44px" />
+            <solid android:color="@android:color/transparent" />
+            <stroke
+                android:width="4px"
+                android:color="@color/bike_selected" />
+        </shape>
+    </item>
+    <item android:gravity="center">
+        <shape android:shape="oval">
+            <size
+                android:width="20px"
+                android:height="20px" />
+            <solid android:color="@color/bike_selected" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 设置行开关状态图（CheckBox 用）：跟随 android:state_checked 切换两态外观，
+     开关本身不可点，切换由整行点击调用 toggle() 完成。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/checkbox_settings_on" android:state_checked="true" />
+    <item android:drawable="@drawable/checkbox_settings_off" />
+</selector>

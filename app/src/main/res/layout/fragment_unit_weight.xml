@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 体重页（系统设置 → 单位 → 体重）：千克 / 磅 二选一 + 单位说明卡片。
+         与距离和速度页同构，资源全部复用，只有头部图标与文案不同。
+         「当前设置」一行随选中项刷新（界面联动），落库与全局重量切换属业务。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:layout_alignParentTop="true"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="体重"
+                    android:src="@drawable/ic_weight"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="体重"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ==================== 单位单选 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="选择单位" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 千克 -->
+                    <LinearLayout
+                        android:id="@+id/opt_kg"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_kg"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_kg_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="千克" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="千克 (kg) · 国际通用" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 磅 -->
+                    <LinearLayout
+                        android:id="@+id/opt_lb"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom"
+                        android:gravity="top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal">
+
+                                <RadioButton
+                                    android:id="@+id/rb_lb"
+                                    style="@style/SleepOptionRadio" />
+
+                                <TextView
+                                    android:id="@+id/tv_lb_title"
+                                    style="@style/SleepOptionText"
+                                    android:text="磅" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SleepOptionSub"
+                                android:text="磅 (lb) · 1 kg = 2.205 lb" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 单位说明 ==================== -->
+                <LinearLayout style="@style/SleepDescCard">
+
+                    <TextView
+                        style="@style/SleepDescTitle"
+                        android:text="单位说明" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="· 千克 (kg)：国际通用单位" />
+
+                    <TextView
+                        style="@style/SleepDescText"
+                        android:text="· 磅 (lb)：英美常用单位\n    1 kg = 2.205 lb\n    1 lb ≈ 0.454 kg" />
+
+                    <TextView
+                        android:id="@+id/tv_unit_value"
+                        style="@style/SleepDescText"
+                        android:text="· 当前设置：千克 (kg)" />
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高，保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 ===== -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+
+    </RelativeLayout>
+</layout>

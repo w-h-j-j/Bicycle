@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data />
+
+    <!-- 系统设置页（按截图还原外观）：
+         头部 = 淡紫圆角图标块 + 「系统设置」标题，固定在顶部不参与滚动；
+         正文 = 四个分组（显示 / 单位 / 传感器 / 系统），每组一张淡紫卡片，卡内行以细分隔线隔开，整体可滚动。
+         行分三类：单行 + 开关（自动背光调整、时间格式，用 CheckBox 实现）、单行 + 亮度滑条、双行（标题 + 当前值）+ 行尾图标。
+         行结构统一走 styles_settings.xml 里的 style，布局只保留 id、文案与首/中/末行的圆角背景。
+         尺寸一律用 px 写死（按 480x800 采集器屏标定），便于整份复制到其他工程，不再依赖 dimens 资源分档。
+         顶部系统状态栏不做；页面返回走底部按钮栏的返回键（与物理返回同路 MainActivity.onBackPressed()）。
+         根布局为 RelativeLayout：头部贴顶，ScrollView 从头部下方一直铺到屏底（alignParentBottom），
+         底部按钮栏按 bottom_navi_style 盖在 ScrollView 之上，滚动内容末尾放同高占位符，
+         保证滚到底时最后几行不被栏遮住，同时正文可视高度比原来整多出整栏之外的全部空间。 -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/set_page_bg">
+
+        <!-- ===== 头部：图标块 + 页面名（常驻不随正文滚动） ===== -->
+        <LinearLayout
+            android:id="@+id/layout_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingLeft="24px"
+            android:paddingTop="35px"
+            android:paddingRight="24px"
+            android:paddingBottom="7px">
+
+            <FrameLayout
+                android:layout_width="74px"
+                android:layout_height="74px"
+                android:background="@drawable/bg_settings_icon_tile">
+
+                <ImageView
+                    android:layout_width="42px"
+                    android:layout_height="42px"
+                    android:layout_gravity="center"
+                    android:contentDescription="系统设置"
+                    android:src="@drawable/ic_settings"
+                    app:tint="@color/set_icon_tint" />
+            </FrameLayout>
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="18px"
+                android:layout_weight="1"
+                android:text="系统设置"
+                android:textColor="@color/set_text_title"
+                android:textSize="35px"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_below="@id/layout_header"
+            android:layout_alignParentBottom="true"
+            android:clipToPadding="false"
+            android:fillViewport="true"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingLeft="24px"
+                android:paddingRight="24px"
+                android:paddingBottom="35px">
+
+                <!-- ==================== 显示 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="显示" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 行 1：自动背光调整 + 开关（开启后手动亮度条交由环境光策略接管） -->
+                    <LinearLayout
+                        android:id="@+id/row_auto_backlight"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <TextView
+                            style="@style/SettingsRowTitle"
+                            android:layout_width="0dp"
+                            android:layout_weight="1"
+                            android:text="自动背光调整" />
+
+                        <CheckBox
+                            android:id="@+id/sw_auto_backlight"
+                            style="@style/SettingsRowSwitch" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 行 2：亮度条（图标 + 滑条 + 百分比），只做拖动不做整行点击 -->
+                    <LinearLayout
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid"
+                        android:clickable="false"
+                        android:minHeight="88px">
+
+                        <ImageView
+                            android:layout_width="35px"
+                            android:layout_height="35px"
+                            android:contentDescription="亮度"
+                            android:src="@drawable/ic_brightness"
+                            app:tint="@color/set_icon_tint" />
+
+                        <SeekBar
+                            android:id="@+id/sb_brightness"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14px"
+                            android:layout_weight="1"
+                            android:max="100"
+                            android:maxHeight="5px"
+                            android:minHeight="5px"
+                            android:paddingStart="0dp"
+                            android:paddingEnd="0dp"
+                            android:progress="8"
+                            android:progressDrawable="@drawable/seekbar_settings_track"
+                            android:splitTrack="false"
+                            android:thumb="@drawable/seekbar_settings_thumb" />
+
+                        <!-- 当前亮度百分比，随拖动刷新 -->
+                        <TextView
+                            android:id="@+id/tv_brightness"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="14px"
+                            android:minWidth="60px"
+                            android:text="8%"
+                            android:textColor="@color/set_text_title"
+                            android:textSize="23px" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 行 3~5：休眠 / 壁纸 / 颜色模式 -->
+                    <LinearLayout
+                        android:id="@+id/row_sleep"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="休眠" />
+
+                            <TextView
+                                android:id="@+id/tv_sleep_value"
+                                style="@style/SettingsRowValue"
+                                android:text="10 分钟" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择休眠时间" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_wallpaper"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="壁纸" />
+
+                            <TextView
+                                android:id="@+id/tv_wallpaper_value"
+                                style="@style/SettingsRowValue"
+                                android:text="默认壁纸" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择壁纸" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_color_mode"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="颜色模式" />
+
+                            <TextView
+                                android:id="@+id/tv_color_mode_value"
+                                style="@style/SettingsRowValue"
+                                android:text="白天" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择颜色模式" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 单位 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="单位" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_unit_distance"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="距离和速度" />
+
+                            <TextView
+                                android:id="@+id/tv_unit_distance_value"
+                                style="@style/SettingsRowValue"
+                                android:text="公制 (km / km/h)" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择距离和速度单位" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_unit_temp"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="温度" />
+
+                            <TextView
+                                android:id="@+id/tv_unit_temp_value"
+                                style="@style/SettingsRowValue"
+                                android:text="摄氏度 (°C)" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择温度单位" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_unit_weight"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="体重" />
+
+                            <TextView
+                                android:id="@+id/tv_unit_weight_value"
+                                style="@style/SettingsRowValue"
+                                android:text="千克 (kg)" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择体重单位" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 时间格式：开关开启为 24 小时制，关闭为 12 小时制（am/pm） -->
+                    <LinearLayout
+                        android:id="@+id/row_time_format"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="时间格式" />
+
+                            <TextView
+                                android:id="@+id/tv_time_format_value"
+                                style="@style/SettingsRowValue"
+                                android:text="24 小时制" />
+                        </LinearLayout>
+
+                        <CheckBox
+                            android:id="@+id/sw_time_format"
+                            style="@style/SettingsRowSwitch" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 传感器 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="传感器" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <LinearLayout
+                        android:id="@+id/row_altitude"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="海拔校准" />
+
+                            <TextView
+                                android:id="@+id/tv_altitude_value"
+                                style="@style/SettingsRowValue"
+                                android:text="—" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择海拔校准方式" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_compass_mount"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="指南针安装方向" />
+
+                            <TextView
+                                android:id="@+id/tv_compass_mount_value"
+                                style="@style/SettingsRowValue"
+                                android:text="竖屏正装（默认）" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择指南针安装方向" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ==================== 系统 ==================== -->
+                <TextView
+                    style="@style/SettingsSectionLabel"
+                    android:text="系统" />
+
+                <LinearLayout style="@style/SettingsCard">
+
+                    <!-- 设备连接：行尾用蓝牙符号而非箭头，与截图一致 -->
+                    <LinearLayout
+                        android:id="@+id/row_device_connect"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_top">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="设备连接" />
+
+                            <TextView
+                                android:id="@+id/tv_device_connect_value"
+                                style="@style/SettingsRowValue"
+                                android:text="开启" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="35px"
+                            android:layout_height="35px"
+                            android:contentDescription="设备蓝牙连接"
+                            android:src="@drawable/ic_bluetooth"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_sound"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="声音" />
+
+                            <TextView
+                                android:id="@+id/tv_sound_value"
+                                style="@style/SettingsRowValue"
+                                android:text="开启" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择声音开关" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_language"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="语言" />
+
+                            <TextView
+                                android:id="@+id/tv_language_value"
+                                style="@style/SettingsRowValue"
+                                android:text="简体中文" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择语言" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 自动时区：行尾用同步符号 -->
+                    <LinearLayout
+                        android:id="@+id/row_time_zone"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="自动时区" />
+
+                            <TextView
+                                android:id="@+id/tv_time_zone_value"
+                                style="@style/SettingsRowValue"
+                                android:text="上海 +08:00" />
+                        </LinearLayout>
+
+                        <ImageView
+                            android:layout_width="35px"
+                            android:layout_height="35px"
+                            android:contentDescription="同步时区"
+                            android:src="@drawable/ic_sync"
+                            app:tint="@color/set_text_title" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_software_update"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="软件更新" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="检查并安装最新固件" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="检查软件更新" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <!-- 设备固件升级：标题带红点，提示存在待升级的协处理器固件 -->
+                    <LinearLayout
+                        android:id="@+id/row_firmware_update"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <LinearLayout style="@style/SettingsRowTitleLine">
+
+                                <TextView
+                                    style="@style/SettingsRowTitle"
+                                    android:text="设备固件升级" />
+
+                                <View style="@style/SettingsRedDot" />
+                            </LinearLayout>
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="升级 nRF52832 协处理器固件" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="升级设备固件" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_diag_log"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="故障诊断日志" />
+
+                            <TextView
+                                android:id="@+id/tv_diag_log_value"
+                                style="@style/SettingsRowValue"
+                                android:text="关闭" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="选择诊断日志开关" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_about"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_mid">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="关于" />
+
+                            <!-- 版本号由 SettingsFragment 用 BuildConfig 回填，避免与安装包版本脱节 -->
+                            <TextView
+                                android:id="@+id/tv_about_value"
+                                style="@style/SettingsRowValue"
+                                android:text="v1.0.0" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="查看设备信息" />
+                    </LinearLayout>
+
+                    <View style="@style/SettingsDivider" />
+
+                    <LinearLayout
+                        android:id="@+id/row_factory_reset"
+                        style="@style/SettingsRow"
+                        android:background="@drawable/bg_settings_row_bottom">
+
+                        <LinearLayout style="@style/SettingsRowTexts">
+
+                            <TextView
+                                style="@style/SettingsRowTitle"
+                                android:text="恢复出厂设置" />
+
+                            <TextView
+                                style="@style/SettingsRowValue"
+                                android:text="清除所有数据并恢复默认" />
+                        </LinearLayout>
+
+                        <ImageView
+                            style="@style/SettingsRowChevron"
+                            android:contentDescription="恢复出厂设置" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- 底部占位符：与按钮栏同高（bottom_navi_style 的 88px），
+                     保证滚到最底时末行卡片不被栏盖住 -->
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/DIMEN_88PX" />
+            </LinearLayout>
+        </ScrollView>
+
+        <!-- ===== 底部按钮栏：贴在屏底盖在 ScrollView 之上，返回键居左 =====
+             容器用 RelativeLayout，栏内按钮的 alignParentStart/marginStart 才能生效 -->
+        <RelativeLayout
+            android:id="@+id/layout_bottom_navi"
+            style="@style/bottom_navi_style"
+            android:layout_alignParentBottom="true">
+
+            <!-- 返回键：暂不配图标与背景样式，外观后续再补 -->
+            <Button
+                android:id="@+id/btn_back"
+                android:layout_width="88px"
+                android:layout_height="88px"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_marginStart="12px" />
+        </RelativeLayout>
+    </RelativeLayout>
+</layout>

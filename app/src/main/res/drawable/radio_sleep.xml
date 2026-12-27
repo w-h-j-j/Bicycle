@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 休眠选项圆点状态图：跟 state_checked 切两态，作 RadioButton 的 background（android:button 置空）。
+     与设置页开关同一套做法：控件本身不可点，选中与否由整行点击驱动。 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:drawable="@drawable/radio_sleep_on"
+        android:state_checked="true" />
+    <item android:drawable="@drawable/radio_sleep_off" />
+</selector>

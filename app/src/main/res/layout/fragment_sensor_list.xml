@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 传感器列表页（模块入口）：头部图标块 + 已保存传感器列表（SP 持久化，实时连接状态/实时值）
+     + 底部操作栏（← 返回 / 🔍 搜索传感器）。空列表显示引导文案。
+     整行点=连接/断开，删除键=确认后摘除。尺寸一律 px 写死。 -->
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/set_page_bg">
+
+    <!-- ===== 头部 ===== -->
+    <LinearLayout
+        android:id="@+id/layout_header"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="24px"
+        android:paddingTop="35px"
+        android:paddingRight="24px"
+        android:paddingBottom="7px">
+
+        <FrameLayout
+            android:layout_width="74px"
+            android:layout_height="74px"
+            android:background="@drawable/bg_settings_icon_tile">
+
+            <ImageView
+                android:layout_width="42px"
+                android:layout_height="42px"
+                android:layout_gravity="center"
+                android:contentDescription="传感器"
+                android:src="@drawable/ic_sensor_ble"
+                app:tint="@color/set_icon_tint" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="18px"
+            android:layout_weight="1"
+            android:text="传感器"
+            android:textColor="@color/set_text_title"
+            android:textSize="35px"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ===== 已保存列表 ===== -->
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_saved"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_below="@id/layout_header"
+        android:layout_above="@id/layout_bottom_navi"
+        android:clipToPadding="false"
+        android:paddingLeft="24px"
+        android:paddingTop="12px"
+        android:paddingRight="24px"
+        android:paddingBottom="12px"
+        android:scrollbars="none" />
+
+    <!-- 空态引导：列表为空时居中显示 -->
+    <TextView
+        android:id="@+id/tv_empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/layout_header"
+        android:layout_above="@id/layout_bottom_navi"
+        android:gravity="center"
+        android:paddingLeft="40px"
+        android:paddingRight="40px"
+        android:text="还没有保存的传感器\n点右下角搜索，添加速度踏频 / 心率 / 功率传感器"
+        android:textColor="@color/set_text_sub"
+        android:textSize="24px"
+        android:visibility="gone" />
+
+    <!-- ===== 底部按钮栏：返回居左、搜索居右 ===== -->
+    <RelativeLayout
+        android:id="@+id/layout_bottom_navi"
+        style="@style/bottom_navi_style"
+        android:layout_alignParentBottom="true">
+
+        <ImageView
+            android:id="@+id/btn_back"
+            style="@style/PageBottomBtn"
+            android:layout_alignParentStart="true"
+            android:layout_centerVertical="true"
+            android:layout_marginStart="12px"
+            android:contentDescription="返回"
+            android:src="@drawable/ic_back_arrow" />
+
+        <ImageView
+            android:id="@+id/btn_search"
+            style="@style/PageBottomBtn"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:layout_marginEnd="12px"
+            android:contentDescription="搜索传感器"
+            android:src="@drawable/ic_search" />
+    </RelativeLayout>
+</RelativeLayout>

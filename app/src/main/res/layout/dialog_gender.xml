@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <data />
+
+    <!-- 选择性别弹窗：标题 + 三行圆环单选（男/女/其他）+ 右下取消/确定。
+         外壳复用 bg_settings_dialog + SettingsDialogTitle；圆环复用海拔页的 radio_ring（同款紫色）。
+         圆点本身不可点，选中由整行点击驱动（见 FragmentProfile），取消=文字钮、确定=浅底胶囊。 -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_settings_dialog"
+        android:orientation="vertical"
+        android:paddingLeft="30px"
+        android:paddingTop="34px"
+        android:paddingRight="22px"
+        android:paddingBottom="22px">
+
+        <TextView
+            style="@style/SettingsDialogTitle"
+            android:text="选择性别" />
+
+        <LinearLayout
+            android:id="@+id/opt_male"
+            style="@style/SettingsRow"
+            android:layout_marginTop="14px"
+            android:background="@drawable/bg_settings_dialog_btn">
+
+            <RadioButton
+                android:id="@+id/rb_male"
+                style="@style/AltitudeRadio" />
+
+            <TextView
+                style="@style/SleepOptionText"
+                android:layout_marginStart="26px"
+                android:text="男" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/opt_female"
+            style="@style/SettingsRow"
+            android:background="@drawable/bg_settings_dialog_btn">
+
+            <RadioButton
+                android:id="@+id/rb_female"
+                style="@style/AltitudeRadio" />
+
+            <TextView
+                style="@style/SleepOptionText"
+                android:layout_marginStart="26px"
+                android:text="女" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/opt_other"
+            style="@style/SettingsRow"
+            android:background="@drawable/bg_settings_dialog_btn">
+
+            <RadioButton
+                android:id="@+id/rb_other"
+                style="@style/AltitudeRadio" />
+
+            <TextView
+                style="@style/SleepOptionText"
+                android:layout_marginStart="26px"
+                android:text="其他" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20px"
+            android:gravity="end"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btn_gender_cancel"
+                style="@style/SettingsDialogButton"
+                android:text="取消" />
+
+            <TextView
+                android:id="@+id/btn_gender_confirm"
+                style="@style/DialogConfirm"
+                android:text="确定" />
+        </LinearLayout>
+    </LinearLayout>
+</layout>
